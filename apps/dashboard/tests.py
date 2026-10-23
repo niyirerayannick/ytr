@@ -1,4 +1,6 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
+from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -331,7 +333,7 @@ class MorningDevotionOverviewTests(TestCase):
 
     def test_no_session_shows_schedule_prompt(self):
         response = self.client.get(reverse("dashboard:admin"))
-        self.assertContains(response, "No Morning Devotion scheduled yet.")
+        self.assertContains(response, "No Morning Devotion archive yet.")
         self.assertContains(response, "Schedule Morning Devotion")
 
     def test_finished_session_missing_content_shows_completion_checklist(self):
@@ -345,18 +347,12 @@ class MorningDevotionOverviewTests(TestCase):
         self.assertContains(response, "Complete today's devotion")
         self.assertContains(response, "Yesterday&#x27;s Session")
 
-    def test_live_session_shows_join_meet_action(self):
-        now = timezone.now()
-        MorningDevotionSession.objects.create(
-            title_en="Live Now", title_rw="L",
-            start_datetime=now - timedelta(minutes=5), end_datetime=now + timedelta(minutes=55),
-            meet_url="https://meet.google.com/abc-defg-hij",
-            status=MorningDevotionSession.STATUS_PUBLISHED,
-        )
-        response = self.client.get(reverse("dashboard:admin"))
-        self.assertContains(response, "Live Now")
-        self.assertContains(response, "Join Meet")
-        self.assertContains(response, "https://meet.google.com/abc-defg-hij")
+    def test_recurring_schedule_shows_guarded_join_without_archive(self):
+        with patch('apps.morning_devotions.schedule.timezone.now', return_value=datetime(2026, 10, 20, 5, tzinfo=ZoneInfo('Africa/Kigali'))):
+            response = self.client.get(reverse('dashboard:admin'))
+        self.assertContains(response, 'Join Morning Devotion')
+        self.assertContains(response, reverse('morning_devotions:join'))
+        self.assertNotContains(response, 'meet.google.com')
 
 
 class SensitiveDataNotLeakedOnOverviewTests(TestCase):

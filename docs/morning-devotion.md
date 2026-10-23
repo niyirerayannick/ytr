@@ -1,16 +1,56 @@
 # Morning Devotion
 
-A Morning Devotion is a scheduled live session (Google Meet) that keeps
-serving the ministry after it ends: an optional written summary, an optional
-audio recording, and an optional video recording, all reachable from one
-stable page — `/morning-devotions/<slug>/`.
+Live Morning Devotion follows a permanent recurring schedule, independently of the
+published archive records. Archives retain written summaries, audio, video and sharing
+at `/morning-devotions/<slug>/`.
 
-This follows the model already sketched in
-`docs/roadmaps/digital-discipleship-platform.md` (Phase C) rather than
-inventing a new shape from scratch — that roadmap predates this feature
-request and its guardrails (don't overload `Gathering`, compute session state
-rather than persist a `live` flag, validate Meet URLs strictly) are exactly
-what this implementation follows.
+## Recurring Live Schedule
+
+The live service now runs automatically every **Tuesday and Friday, 05:00-06:20 Africa/Kigali**.
+`apps/morning_devotions/schedule.py` is the sole source of truth. Python weekday numbers
+are Monday=0, Tuesday=1, Friday=4. Datetimes use `zoneinfo.ZoneInfo("Africa/Kigali")`,
+independently of the server timezone. No database session or weekly admin action is required.
+
+The live interval includes 05:00 and excludes 06:20. Starting Soon runs from 04:45
+inclusive to 05:00 exclusive, without early joining. After 06:20 on a scheduled day,
+the UI says today's devotion has ended and displays the next Tuesday/Friday.
+`next_session_start` always identifies the next future start; while live, the displayed
+session is the current one. The helper also returns current/next ends, flags and
+`meet_url_if_live`, which is empty outside the live interval.
+
+## Official Google Meet
+
+The fixed trusted public meeting is `https://meet.google.com/koo-htsj-sqo`.
+It is a server-side constant, never taken from frontend parameters, SiteSettings or
+archive records. Public joining remains available without login during the live window.
+All Join buttons use `/morning-devotions/live/join/`, which checks the current schedule
+again before redirecting to that exact URL. Outside the window it redirects to the
+schedule page. External opening uses `target="_blank" rel="noopener noreferrer"`.
+The raw URL is therefore unnecessary in page markup. This controls joining through YTR;
+Google Meet itself must enforce any restrictions on people using a previously saved URL.
+
+Homepage hero, homepage card, My YTR and the Morning Devotion page use the same service.
+The browser refreshes server-rendered status at boundaries, every 30 seconds, and on
+resume/reconnect. Expired/offline actions are disabled. Live/status/join pages use
+no-store responses. The service worker does not cache these live routes.
+No Google Meet embedding or custom app URI scheme is used.
+
+## Archive Separation
+
+Existing published sessions, summaries, Scripture, speakers, Read/Listen/Watch controls,
+audio/video playback and sharing remain available. Archive pages do not display meeting
+URLs or live join actions. Existing session `meet_url` data remains in the database for
+compatibility but does not control the recurring live service. Legacy per-session state helpers remain for archive administration and compatibility, but never gate public joining.
+
+Browser expiry uses a server-provided remaining duration and a monotonic timer, not the
+visitor's device clock. Status is fetched fresh on page restore, visibility changes and
+reconnection. My YTR loads the same refresh script through its separate dashboard shell.
+The shell cache version is advanced so installed clients receive the new script and CSS.
+
+## Archive implementation reference
+
+The following sections describe the existing archive model and retained media features.
+Historical per-session live timing descriptions are superseded by the recurring schedule above.
 
 ## Architecture: reusing Episode and Video, not a new media system
 
@@ -287,3 +327,16 @@ to make before implementation" list)
   Kinyarwanda sessions, the documented extension path is a second nullable
   `recording_episode_rw` FK (or a small through-model if more than two
   languages are ever needed) — no schema rewrite required.
+
+## Recurring schedule verification (20 October 2026)
+
+- `python manage.py check`: passed.
+- `python manage.py makemigrations --check --dry-run`: no changes detected.
+- `python manage.py test --noinput`: all 227 tests passed, including weekday boundaries, timezone independence, year rollover, exact redirect destination, arbitrary URL rejection and retained archive content.
+- `python -m pip check`: no broken requirements.
+- `npm run build:css`: passed; existing outdated Browserslist database notice remains.
+- `npm audit`: reports 8 existing development/build dependency vulnerabilities (6 high, 2 moderate). The reported chain includes Tailwind's glob/selector dependencies and source-map-js. A complete npm-proposed remediation requires a breaking Tailwind 4 upgrade; dependency migration is not part of this schedule change.
+- `git diff --check`: passed.
+- Playwright: 12 hero cases passed across six widths and both motion preferences, using all four recurring states. Seven recurring-schedule cases passed, covering home/schedule/My YTR at 320, 390, 768, 1024 and 1440px plus device-clock drift, expiry, offline and restored pages. Four service-worker checks passed, including verification that live pages and actions never enter caches and offline pages contain no join action.
+- Responsive cases reported no document overflow, console errors or page exceptions. Narrow mobile and desktop card screenshots were visually reviewed. Test pages and temporary QA account/session writes are rendered inside a rolled-back database transaction.
+- Installed Android/iPhone app handoff and actual Google Meet access were not exercised. The application gates its own join action; access to a meeting URL saved elsewhere remains controlled by Google Meet.

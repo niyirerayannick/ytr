@@ -16,7 +16,7 @@ class MorningDevotionSessionAdmin(admin.ModelAdmin):
     autocomplete_fields = ["speaker", "related_devotion", "recording_episode", "recording_video"]
     fieldsets = (
         (None, {"fields": ("title_en", "title_rw", "slug", "scripture_reference", "speaker", "language")}),
-        ("Schedule", {"fields": ("start_datetime", "end_datetime", "meet_url", "status")}),
+        ("Archive date and publication", {"fields": ("start_datetime", "end_datetime", "status")}),
         ("Before the session", {"fields": ("description_en", "description_rw", "related_devotion")}),
         ("After the session", {"fields": ("summary_en", "summary_rw", "recording_episode", "recording_video")}),
     )

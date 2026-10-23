@@ -112,3 +112,31 @@ class ArticleViewTests(TestCase):
         response = self.client.get(reverse("articles:detail", kwargs={"slug": pending.slug}))
         self.assertEqual(response.status_code, 404)
         self.assertNotIn("X-YTR-Public-Cache", response.headers)
+
+
+class ArticleSeedTests(TestCase):
+    def test_seed_replaces_all_articles_and_is_repeatable(self):
+        import io
+        from django.core.management import call_command
+
+        Article.objects.create(
+            title_en="Old article", title_rw="Old", hook_en="h", hook_rw="h",
+            body_en="old", body_rw="old", status=Article.STATUS_DRAFT,
+        )
+        call_command("seed_demo_content", stdout=io.StringIO())
+        article = Article.objects.get()
+        self.assertEqual(article.slug, "creation-of-man")
+        self.assertEqual(article.status, Article.STATUS_PUBLISHED)
+        self.assertTrue(article.is_featured)
+        self.assertIn("Perfect Union", article.body_en)
+        self.assertIn("Twaremewe kuba mu busabane bwuzuye", article.body_rw)
+        article.full_clean()
+        original_pk, published_at = article.pk, article.published_at
+        call_command("seed_demo_content", stdout=io.StringIO())
+        article = Article.objects.get()
+        self.assertEqual(article.pk, original_pk)
+        self.assertEqual(article.published_at, published_at)
+        response = self.client.get(article.get_absolute_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Creation of Man")
+        self.assertContains(response, "Twaremewe kuba mu busabane bwuzuye")

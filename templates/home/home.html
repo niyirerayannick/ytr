@@ -5,6 +5,7 @@
 {% block content %}
 <section id="view-home">
   {% include "home/partials/hero.html" %}
+  {% include "home/partials/journey.html" %}
 
   <div class="section">
     <div class="wrap">
@@ -28,57 +29,8 @@
           </div>
         </div>
         <div class="today-card">
-          <div class="kicker">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/><circle cx="12" cy="12" r="4"/></svg>
-            <span class="i18n-en">Morning Devotion</span><span class="i18n-rw">Isengesho ryo mu gitondo</span>
-            {% if morning_devotion.session_state == "live" %}
-              <span class="md-state md-state-live" style="margin-left:auto"><span class="md-live-dot"></span> <span class="i18n-en">LIVE NOW</span><span class="i18n-rw">BIRATANGIYE</span></span>
-            {% elif morning_devotion.session_state == "starting_soon" %}
-              <span class="md-state md-state-soon" style="margin-left:auto"><span class="i18n-en">Starting soon</span><span class="i18n-rw">Bigiye gutangira</span></span>
-            {% elif morning_devotion.session_state == "finished" %}
-              <span style="margin-left:auto; font-size:0.76rem; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:0.06em"><span class="i18n-en">Latest devotion</span><span class="i18n-rw">Iheruka</span></span>
-            {% elif morning_devotion %}
-              <span style="margin-left:auto; font-size:0.76rem; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:0.06em"><span class="i18n-en">Next session</span><span class="i18n-rw">Ikurikira</span></span>
-            {% endif %}
-          </div>
-          {% if morning_devotion %}
-            <h3>{{ morning_devotion.title_en }}</h3>
-            {% if morning_devotion.scripture_reference %}<p style="color:var(--ember); font-weight:600; margin-bottom:4px">{{ morning_devotion.scripture_reference }}</p>{% endif %}
-            <p style="font-size:0.92rem">
-              {% if morning_devotion.speaker %}{{ morning_devotion.speaker.name }} · {% endif %}{{ morning_devotion.start_datetime|date:"D, M j · g:i A" }}
-            </p>
-
-            <div class="row-actions">
-              {% if morning_devotion.can_join_live %}
-                <a class="btn btn-ember" href="{{ morning_devotion.meet_url }}" target="_blank" rel="noopener">
-                  <span class="i18n-en">Join Morning Devotion</span><span class="i18n-rw">Injira mu Isengesho</span>
-                </a>
-              {% endif %}
-              {% if morning_devotion.session_state == "finished" and morning_devotion.has_audio %}
-                <a class="btn btn-ember" href="{{ morning_devotion.get_absolute_url }}">
-                  <span class="i18n-en">▶ Listen to Morning Devotion</span><span class="i18n-rw">▶ Umva Isengesho</span>
-                </a>
-              {% endif %}
-              {% if morning_devotion.session_state == "upcoming" %}
-                <a class="btn-text" href="{{ morning_devotion.get_absolute_url }}">
-                  <span class="i18n-en">View details</span><span class="i18n-rw">Reba amakuru</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </a>
-              {% endif %}
-              {% if morning_devotion.session_state == "finished" and morning_devotion.has_summary %}
-                <a class="btn-text" href="{{ morning_devotion.get_absolute_url }}"><span class="i18n-en">Read</span><span class="i18n-rw">Soma</span></a>
-              {% endif %}
-              {% if morning_devotion.session_state == "finished" and morning_devotion.has_video %}
-                <a class="btn-text" href="{{ morning_devotion.get_absolute_url }}"><span class="i18n-en">Watch</span><span class="i18n-rw">Reba</span></a>
-              {% endif %}
-              {% if morning_devotion.session_state == "live" and morning_devotion.has_any_content %}
-                <a class="btn-text" href="{{ morning_devotion.get_absolute_url }}"><span class="i18n-en">Read · Listen · Watch</span><span class="i18n-rw">Soma · Umva · Reba</span></a>
-              {% endif %}
-            </div>
-          {% else %}
-            <p class="i18n-en">No Morning Devotion scheduled yet — check back soon.</p>
-            <p class="i18n-rw">Nta isengesho ryo mu gitondo riraboneka kugeza ubu — garuka vuba.</p>
-          {% endif %}
+          {% include "morning_devotions/recurring_card.html" %}
+          <p><a class="btn-text" href="{% url 'morning_devotions:list' %}#devotion-archive">Read &middot; Listen &middot; Watch the archive</a></p>
         </div>
       </div>
     </div>
@@ -128,6 +80,8 @@
   </div>
   {% endif %}
 
+  {% include "home/partials/explore.html" %}
+
   <div class="section section-alt">
     <div class="wrap">
       <div class="section-head">
@@ -149,16 +103,8 @@
     </div>
   </div>
 
-  <div class="section">
-    <div class="wrap" style="display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap">
-      <div>
-        <h2 style="font-size:1.7rem"><span class="i18n-en">Get the new upload notices</span><span class="i18n-rw">Menyeshwa ibishya</span></h2>
-        <p style="color:var(--ink-soft); margin-top:8px" class="i18n-en">New devotions, articles, and episodes — straight to your inbox.</p>
-        <p style="color:var(--ink-soft); margin-top:8px" class="i18n-rw">Ibitekerezo bishya, ibyanditswe, n'ibiganiro — biza directement kuri email yawe.</p>
-      </div>
-      <a class="btn btn-ember" href="{% url 'engagement:contact' %}"><span class="i18n-en">Subscribe</span><span class="i18n-rw">Iyandikishe</span></a>
-    </div>
-  </div>
+  {% include "home/partials/invitation.html" %}
+
 </section>
 {% endblock %}
 

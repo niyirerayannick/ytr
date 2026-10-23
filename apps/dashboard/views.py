@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.cache import never_cache
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
@@ -15,7 +16,6 @@ from apps.core.i18n import bilingual_field, viewer_language
 from apps.core.models import Gathering
 from apps.devotions.models import Devotion
 from apps.engagement.models import ContactMessage, NewsletterSubscriber
-from apps.morning_devotions.models import MorningDevotionSession
 from apps.podcasts.models import Episode
 from apps.videos.models import Video
 
@@ -54,6 +54,7 @@ def dashboard_home(request):
 
 
 # ------------------------------------------------------------------------- admin
+@never_cache
 @role_required(Profile.ROLE_ADMIN)
 def admin_dashboard(request):
     needs_attention_items = services.needs_attention()
@@ -353,6 +354,7 @@ def author_content_submit(request, content_type, pk):
 
 
 # ------------------------------------------------------------------------ member
+@never_cache
 @role_required(Profile.ROLE_MEMBER)
 def member_dashboard(request):
     today_devotion = (
@@ -365,7 +367,6 @@ def member_dashboard(request):
         .order_by("start_datetime")
         .first()
     )
-    morning_devotion = MorningDevotionSession.current_or_next()
     featured_article = Article.objects.filter(status=Article.STATUS_PUBLISHED).order_by("-published_at").first()
     latest_episode = Episode.objects.filter(status=Episode.STATUS_PUBLISHED).order_by("-published_at").first()
     latest_video = Video.objects.filter(status=Video.STATUS_PUBLISHED).order_by("-published_at").first()
@@ -379,7 +380,6 @@ def member_dashboard(request):
         "profile": getattr(request.user, "profile", None),
         "today_devotion": today_devotion,
         "next_gathering": next_gathering,
-        "morning_devotion": morning_devotion,
         "featured_article": featured_article,
         "featured_article_title": bilingual_field(featured_article, "title", lang) if featured_article else "",
         "latest_episode": latest_episode,

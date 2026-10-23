@@ -21,7 +21,7 @@ test.describe("public content offline (items 10-11)", () => {
     await page.waitForTimeout(300);
 
     const entries = await readAllCacheEntries(page);
-    const cachedArticle = entries.find((e) => e.cache === "ytr-public-pages-v2" && e.url.endsWith(SEEDED_ARTICLE_PATH));
+    const cachedArticle = entries.find((e) => e.cache.startsWith("ytr-public-pages-v") && e.url.endsWith(SEEDED_ARTICLE_PATH));
     expect(cachedArticle, "article should be present in the bounded public-page cache").toBeTruthy();
 
     await context.setOffline(true);
@@ -37,7 +37,7 @@ test.describe("public content offline (items 10-11)", () => {
     await page.waitForTimeout(300);
 
     const entries = await readAllCacheEntries(page);
-    const cachedDevotions = entries.find((e) => e.cache === "ytr-public-pages-v2" && e.url.endsWith(SEEDED_DEVOTION_PATH));
+    const cachedDevotions = entries.find((e) => e.cache.startsWith("ytr-public-pages-v") && e.url.endsWith(SEEDED_DEVOTION_PATH));
     expect(cachedDevotions, "devotions page should be present in the bounded public-page cache").toBeTruthy();
 
     const paginated = await request.get(`${SEEDED_DEVOTION_PATH}?page=2`);

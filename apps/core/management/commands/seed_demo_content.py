@@ -1,8 +1,11 @@
 import datetime
+import json
+from pathlib import Path
 import os
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
@@ -71,40 +74,6 @@ class Command(BaseCommand):
         if created:
             pending_user.set_password("demo-pass-123")
             pending_user.save()
-
-        # A draft + a pending-review article from the demo author, so the admin
-        # "pending content" queue and the author dashboard both have something to show.
-        Article.objects.update_or_create(
-            slug="walking-in-the-daylight",
-            defaults=dict(
-                title_en="Walking in the Daylight", title_rw="Kugenda mu Mucyo",
-                hook_en="A draft in progress — not yet submitted for review.",
-                hook_rw="Umushinga ukiri gukorwa — utarohererezwa kugenzurwa.",
-                body_en="This is a work in progress.", body_rw="Iki ni igikorwa gikiri mu nzira.",
-                author=None, icon="wave", color="#1E6E71",
-                status=Article.STATUS_DRAFT, submitted_by=author_user,
-            ),
-        )
-        Article.objects.update_or_create(
-            slug="the-weight-of-small-obedience",
-            defaults=dict(
-                title_en="The Weight of Small Obedience", title_rw="Uburemere bw'Ubwumvikane Buto",
-                hook_en="Nobody claps for the small decisions, but they're the ones that hold everything up.",
-                hook_rw="Nta muntu wishimira ibyemezo bito, ariko ni byo bishyigikira byose.",
-                body_en=(
-                    "Nobody builds a testimony around the times they told the truth when a lie "
-                    "would have been easier, or showed up when it would have been easier not to.\n\n"
-                    "But that is exactly the material a life of integrity is made from."
-                ),
-                body_rw=(
-                    "Nta muntu wubaka ubuhamya ku bihe yavuze ukuri mu gihe ikinyoma cyari "
-                    "cyoroshye, cyangwa yahagereye mu gihe byari byoroshye kutahagera.\n\n"
-                    "Ariko icyo ni cyo gikoresho nyacyo ubuzima bw'ubunyangamugayo bwubakwaho."
-                ),
-                author=None, icon="heart", color="#544A6C",
-                status=Article.STATUS_PENDING, submitted_by=author_user, submitted_at=timezone.now(),
-            ),
-        )
 
         # A pending testimony and an unreviewed prayer request from the demo member.
         Testimony.objects.get_or_create(
@@ -289,222 +258,34 @@ class Command(BaseCommand):
         self.stdout.write("Devotions ready.")
 
     # ------------------------------------------------------------- articles
+    @transaction.atomic
     def seed_articles(self):
-        author, _ = Author.objects.get_or_create(
-            name="Youth Time Revival Team",
-            defaults=dict(
-                bio_en="Reflections from the YTR community, drawn from teaching shared at our gatherings.",
-                bio_rw="Ibitekerezo biva mu muryango wa YTR, bivuye mu nyigisho zasangiwe mu materaniro yacu.",
-            ),
+        # Keep the full bilingual article in version control, independent of the
+        # original Word documents or a developer's Downloads directory.
+        source = Path(__file__).resolve().parent.parent / "data" / "creation_of_man.json"
+        data = json.loads(source.read_text(encoding="utf-8"))
+        slug = data.pop("slug")
+        author, _ = Author.objects.get_or_create(name="Youth Time Revival Team")
+        article, created = Article.objects.update_or_create(
+            slug=slug,
+            defaults={
+                **data,
+                "author": author,
+                "status": Article.STATUS_PUBLISHED,
+                "submitted_by": None,
+                "reviewed_by": None,
+                "review_note": "",
+                "submitted_at": None,
+                "reviewed_at": None,
+            },
         )
-
-        articles = [
-            dict(
-                slug="not-in-the-masses", icon="flame", color="#241A3D", is_featured=True,
-                title_en="Not in the Masses", title_rw="Ntibiri mu Bwinshi bw'Abantu",
-                hook_en="The altar that changed everything wasn't in a crowd. It was in a room, alone, twice a week.",
-                hook_rw="Igicaniro cyahinduye byose ntabwo cyari mu bwinshi bw'abantu. Cyari mu cyumba, wenyine, kabiri mu cyumweru.",
-                body_en="\n\n".join([
-                    "There is a kind of faith that only survives in a crowd. Take away the music, the lights, and the people standing next to you, and it has nothing left to stand on. That is not the faith we are being built for.",
-                    "Revival did not begin in a stadium. It began in a room set apart — an appointment kept twice a week, when no one was watching and nothing was being performed. Two ordinary evenings became an altar, and the altar became a habit, and the habit became a life.",
-                    "This is the invitation underneath everything Youth Time Revival does: before the platform, the altar. Before the sermon, the secret place. Before you are sent to any mountain — politics, education, media, finance — you are first built in a room nobody applauds.",
-                    "If your faith only works in public, it isn't finished being built yet. Start again this week. Find your two evenings. Show up even when it is only you and God.",
-                ]),
-                body_rw="\n\n".join([
-                    "Hari ukwizera gushobora kubaho gusa iyo uri mu bantu benshi. Ukuvanyeho umuziki, itara, n'abantu bakuri iruhande, ntacyo gusigaramo. Ni ukwizera dukurikira, ntabwo ari ko.",
-                    "Ubuzima bushya ntibwatangiye mu iteraniro rinini. Bwatangiriye mu cyumba cyihariye — igihe cyagenwe kabiri mu cyumweru, nta muntu ureba kandi nta kintu cyerekanwa. Amajoro abiri asanzwe yabaye igicaniro, igicaniro kiba akamenyero, akamenyero kaba ubuzima.",
-                    "Iyi niyo ntumira iri munsi y'ibindi byose Youth Time Revival ikora: mbere y'urwuri, igicaniro. Mbere y'ubutumwa, ahantu hihishwa. Mbere yo koherezwa ku musozi uwo ari wo wose — politiki, uburezi, itangazamakuru, imari — ubanza kubakwa mu cyumba nta muntu uguhamagarira.",
-                    "Niba ukwizera kwawe gukora gusa mu bantu benshi, ntabwo kurangiye kubakwa. Tangira ubu kuriyi cyumweru. Shaka amajoro yawe abiri. Ujye uhagera n'igihe uri wenyine na Imana gusa.",
-                ]),
-                verse_text_en="Jesus taught His followers to pray in a private room, with the door shut, where only the Father sees.",
-                verse_text_rw="Yesu yigishije abigishwa be gusenga mu cyumba cy'ibanga, umuryango ufunze, aho Se wo mu ijuru gusa arebera.",
-                verse_ref_en="Matthew 6:6 (paraphrased)", verse_ref_rw="Matayo 6:6 (byasobanuwe)",
-            ),
-            dict(
-                slug="fire-that-doesnt-go-out", icon="flame", color="#7A2E17", is_featured=False,
-                title_en="The Fire That Doesn't Go Out", title_rw="Umuriro Udazima",
-                hook_en="Every revival fades unless someone tends the coals. Revival is not an event we attend — it's a fire we feed.",
-                hook_rw="Ubuzima bushya bwose burazima keretse hari ubukomeza kubungabunga amakara. Ubuzima bushya si igikorwa tugiyeho — ni umuriro tugomba kongera inkwi.",
-                body_en="\n\n".join([
-                    "It's easy to confuse a moment for a movement. A gathering can feel like revival for one night and be forgotten by the following week, because nobody went home and kept the coals warm.",
-                    "The three pillars of the altar — prayer, faith, and the Holy Spirit — were never meant to be a memory of what happened once. They are daily maintenance. A fire needs feeding, not admiring.",
-                    "So the question isn't 'did God move at the gathering?' It's 'what did you do on Tuesday, when nobody was watching, to keep the fire alive?' That's where revival either continues or quietly goes out.",
-                ]),
-                body_rw="\n\n".join([
-                    "Biroroshye guhindura akanya kamwe ngo bibe umuvuko wose. Iteraniro rishobora kumva ari ubuzima bushya ijoro rimwe, hanyuma ryibagirana mu cyumweru gikurikira, kubera ko nta wagarutse murugo akomeza gushyushya amakara.",
-                    "Inkingi eshatu z'igicaniro — isengesho, ukwizera, n'Umwuka Wera — ntibyigeze bigenewe kuba urwibutso rw'ikintu cyabaye rimwe. Ni umurimo wa buri munsi. Umuriro ukeneye inkwi, ntabwo ari ukuwureba gusa.",
-                    "Bityo, ikibazo si 'Imana yakoze iki mu materaniro?' Ni 'wakoze iki ku wa gatatu, igihe nta wari ureba, kugira ngo ukomeze umuriro?' Aho niho ubuzima bushya bukomereza cyangwa bugatuza buhoro buhoro.",
-                ]),
-                verse_text_en="Quench not the Spirit.", verse_text_rw="Ntimukazimye Umwuka w'Imana.",
-                verse_ref_en="1 Thessalonians 5:19 (KJV)", verse_ref_rw="1 Abatesalonike 5:19 (Bibiliya Yera)",
-            ),
-            dict(
-                slug="sent-not-hidden", icon="mountain", color="#1E6E71", is_featured=False,
-                title_en="Sent, Not Hidden", title_rw="Twoherejwe, Ntitwihishe",
-                hook_en="God did not call this generation to hide in a holy corner. He called it to seven ordinary mountains.",
-                hook_rw="Imana ntiyahamagariye uyu muryango kwihisha mu nguni yera. Yawohereje ku misozi irindwi isanzwe.",
-                body_en="\n\n".join([
-                    "There is a version of faith that retreats — that treats the world outside the church building as too dangerous to enter. That was never the assignment.",
-                    "Politics, entertainment, education, health, finance, security, communication and media — these are not enemy territory to avoid. They are the seven places this generation is being sent, carrying not a slogan, but a changed life.",
-                    "A city on a hill cannot be hidden. If revival stays inside a room, it was never finished — it was only started.",
-                ]),
-                body_rw="\n\n".join([
-                    "Hari ubwoko bw'ukwizera busubira inyuma — bufata isi hanze y'itorero nk'ahantu hakomeye cyane ho kwinjiramo. Ntabwo ari ko byari byagenwe.",
-                    "Politiki, imyidagaduro, uburezi, ubuzima, imari, umutekano, itangazamakuru — ntabwo ari intara y'umwanzi wo kwirinda. Ni ahantu hirindwi uyu muryango woherejwemo, utwaye atari ijambo ryo ku munwa gusa, ahubwo ubuzima buhindutse.",
-                    "Umujyi uri ku musozi ntushobora guhishwa. Niba ubuzima bushya bugumira mu cyumba, ntibwari burarangiye kubakwa — bwari butangiye gusa.",
-                ]),
-                verse_text_en="You are the light of the world; a city on a hill cannot be hidden.",
-                verse_text_rw="Uri umucyo w'isi; umujyi uri ku musozi ntushobora guhishwa.",
-                verse_ref_en="Matthew 5:14 (paraphrased)", verse_ref_rw="Matayo 5:14 (byasobanuwe)",
-            ),
-            dict(
-                slug="faith-without-an-audience", icon="flame", color="#7A2E17", is_featured=False,
-                title_en="Faith Without an Audience", title_rw="Ukwizera Nta Bareba",
-                hook_en="The version of you that shows up when no one is watching is the only version God is actually building.",
-                hook_rw="Uwo uri we igihe nta muntu ureba, ni we Imana ikirimo kubaka by'ukuri.",
-                body_en="\n\n".join([
-                    "Every generation is tempted by the same lie: that faith which is seen is faith that counts. But the altar was never designed for an audience.",
-                    "What you do when the room is empty — the prayer nobody claps for, the obedience nobody photographs — is the actual material God is shaping. Public faith is just private faith finally showing.",
-                    "So stop auditioning. The secret place isn't a waiting room before the real thing starts. It is the real thing.",
-                ]),
-                body_rw="\n\n".join([
-                    "Buri gisekuru kirakorwa n'ikinyoma kimwe: ukwizera kugaragara ni ko kubarwa. Ariko igicaniro ntabwo cyigeze cyubakwa kugira ngo kigaragarizwe abantu.",
-                    "Ibyo ukora igihe icyumba kidafite abantu — isengesho nta uwaryishimira, ubwumvikane nta uwabufotora — ni byo Imana ikoresha by'ukuri mu kugukora. Ukwizera kugaragara ni ukwizera kw'ibanga kumaze kugaragazwa.",
-                    "Reka rero kwigereranya n'abandi. Ahantu hihishwa ntabwo ari icyumba cyo gutegereza mbere y'ikintu nyakuri. Ni cyo kintu nyakuri ubwacyo.",
-                ]),
-                verse_text_en="But when you pray, go into your room, close the door, and pray to your Father, who is unseen.",
-                verse_text_rw="Ariko iyo usenga, injira mu cyumba cyawe, ufunge umuryango, hanyuma usengere Se wawe utaboneka.",
-                verse_ref_en="Matthew 6:6", verse_ref_rw="Matayo 6:6",
-            ),
-            dict(
-                slug="the-quiet-voice", icon="river", color="#1E6E71", is_featured=False,
-                title_en="The Quiet Voice", title_rw="Ijwi Ryoroheje",
-                hook_en="God was not in the wind, the earthquake, or the fire. Most of us are still waiting by the wrong window.",
-                hook_rw="Imana ntiyari mu muyaga, mu mutingito, cyangwa mu muriro. Benshi muri twe turacyategereje idirishya ritari ryo.",
-                body_en="\n\n".join([
-                    "Elijah expected God to arrive the way power usually arrives — loud, dramatic, undeniable. Instead, after the wind and the fire had passed, there was a whisper. That was where God actually was.",
-                    "We have built a generation that chases noise — bigger gatherings, louder testimonies, faster answers. But the pattern in Scripture is consistent: God prefers the whisper to the spectacle.",
-                    "If your life has gone quiet lately, that is not necessarily absence. Lean in. The instruction was never to wait for the fire. It was to listen for the whisper.",
-                ]),
-                body_rw="\n\n".join([
-                    "Eliya yari yiteze ko Imana izaza uko imbaraga zisanzwe ziza — mu rusaku, mu bitangaza, mu buryo budashidikanywaho. Ahubwo, umuyaga n'umuriro byararangiye, haza ijwi ryoroheje. Aho ni ho Imana yari iri by'ukuri.",
-                    "Twarubatse umuryango ukurikirana urusaku — amateraniro manini, ubuhamya burenga, ibisubizo byihuse. Ariko uko Ibyanditswe bibivuga ntibihinduka: Imana ikunda ijwi ryoroheje kuruta ibitangaza.",
-                    "Niba ubuzima bwawe bwabaye buto muri iki gihe, ntabwo ari uko Imana itariho. Tega amatwi. Itegeko ntabwo ryari ryo gutegereza umuriro. Ni ugutega amatwi ijwi ryoroheje.",
-                ]),
-                verse_text_en="And after the fire came a gentle whisper.",
-                verse_text_rw="Umuriro urangiye, haza ijwi ryoroheje.",
-                verse_ref_en="1 Kings 19:12", verse_ref_rw="1 Abami 19:12",
-            ),
-            dict(
-                slug="mentorship-is-not-a-meeting", icon="cap", color="#C24A24", is_featured=False,
-                title_en="Mentorship Is Not a Meeting", title_rw="Ubuyobozi Hafi Ntabwo ari Inama",
-                hook_en="You cannot download character. Someone has to walk close enough for you to watch how they carry it.",
-                hook_rw="Imico ntishobora kwigishwa gusa mu magambo. Hakenewe umuntu ugenda hafi yawe ukareba uko ayitwara.",
-                body_en="\n\n".join([
-                    "A lot of what we call mentorship is really just information transfer — a talk, a book recommendation, a quote shared once. Real mentorship is proximity over time.",
-                    "The disciples didn't learn from Jesus in a single lecture. They watched Him pray, watched Him get tired, watched Him respond to people who didn't deserve kindness. Formation happens at close range.",
-                    "If you want to grow, stop collecting content and start asking someone to let you close. And if you're further along, someone is waiting for you to open the door.",
-                ]),
-                body_rw="\n\n".join([
-                    "Byinshi twita ubuyobozi hafi, ni ukwimura amakuru gusa — ijambo rimwe, igitabo cyasabwe, umugani wasangiwe rimwe. Ubuyobozi hafi nyakuri ni ukuba hafi mu gihe kirekire.",
-                    "Abigishwa ntibigiye kuri Yesu mu nyigisho imwe gusa. Barebaga uko asenga, barebaga uko ananirwa, barebaga uko asubiza abantu batari bakwiye ubuntu. Imico irahindurwa iyo uri hafi.",
-                    "Niba ushaka gukura, reka gukusanya amakuru gusa, ubwira umuntu ngo akwegereze hafi ye. Kandi niba warimaze urugendo, hari umuntu utegereje ko ufungura umuryango.",
-                ]),
-                verse_text_en="Whoever walks with the wise becomes wise.",
-                verse_text_rw="Ugenda n'abanyabwenge azaba umunyabwenge.",
-                verse_ref_en="Proverbs 13:20 (paraphrased)", verse_ref_rw="Imigani 13:20 (byasobanuwe)",
-            ),
-            dict(
-                slug="guarding-what-you-build", icon="shield", color="#544A6C", is_featured=False,
-                title_en="Guarding What You Build", title_rw="Kurinda Icyo Wubaka",
-                hook_en="Everything you build overflows from your heart. Protect the source before you protect the structure.",
-                hook_rw="Ibyo wubaka byose bikomoka ku mutima wawe. Rinda isoko mbere yo kurinda inyubako.",
-                body_en="\n\n".join([
-                    "We spend enormous energy protecting our reputation, our platform, our plans — and very little protecting the actual place all of it comes from.",
-                    "Scripture doesn't say guard your calendar or guard your image. It says guard your heart, because everything else is downstream of it.",
-                    "So before you build the next thing, ask what is happening in the hidden place. A cracked source will eventually show up in the structure, no matter how good the structure looks from outside.",
-                ]),
-                body_rw="\n\n".join([
-                    "Dukoresha imbaraga nyinshi kurinda izina ryacu, urwuri rwacu, imigambi yacu — ariko tukarinda gato ahantu ibyo byose bikomokaho.",
-                    "Ibyanditswe ntibivuga ngo rinda gahunda yawe cyangwa ishusho yawe. Bivuga ngo rinda umutima wawe, kuko ibindi byose bikomoka aho.",
-                    "Bityo, mbere yo kubaka ikindi kintu, ibaze icyo kiba muri wowe wihishe. Isoko yamenetse izagaragara mu nyubako, uko iyo nyubako yaba yiza ite iyo ureba hanze.",
-                ]),
-                verse_text_en="Above all else, guard your heart, for everything you do flows from it.",
-                verse_text_rw="Kurusha ibindi byose, rinda umutima wawe, kuko aho ni ho ibyo ukora byose bikomoka.",
-                verse_ref_en="Proverbs 4:23", verse_ref_rw="Imigani 4:23",
-            ),
-            dict(
-                slug="money-without-a-master", icon="coin", color="#F6B93B", is_featured=False,
-                title_en="Money Without a Master", title_rw="Amafaranga Adafite Shebuja",
-                hook_en="Money makes a good servant and a cruel master. The altar is where you decide which one it will be.",
-                hook_rw="Amafaranga ni umukozi mwiza ariko ni shebuja ukatiye. Igicaniro ni aho uhitamo icyo azaba kuri wowe.",
-                body_en="\n\n".join([
-                    "Nobody plans to be owned by money. It happens quietly — one compromise, one anxious decision, one late night calculating what you're worth by what you have.",
-                    "Stewardship isn't a budgeting technique. It's a daily declaration that everything in your hand belongs to Someone else, and you are simply managing it well for a season.",
-                    "If you want to know who's really in charge — you or your bank account — watch how you respond the next time it drops. That reaction will tell you the truth.",
-                ]),
-                body_rw="\n\n".join([
-                    "Nta muntu ugena kuzaba igikoresho cy'amafaranga. Biba buhoro buhoro — kwemera ikintu kimwe, icyemezo cyo guhangayika, ijoro ryo kubara agaciro kawe ukurikije icyo ufite.",
-                    "Ubugenzuzi si uburyo bwo gukora ingengo y'imari gusa. Ni ukwemeza buri munsi ko ibyo ufite byose ari iby'undi, kandi wowe uba ubiyobora neza gusa mu gihe runaka.",
-                    "Niba ushaka kumenya uwafata ubuyobozi by'ukuri — wowe cyangwa konti yawe — reba uko uzitwara igihe izagabanuka. Icyo gisubizo kizakubwira ukuri.",
-                ]),
-                verse_text_en="You cannot serve both God and money.",
-                verse_text_rw="Ntushobora gukorera Imana n'amafaranga icyarimwe.",
-                verse_ref_en="Matthew 6:24 (paraphrased)", verse_ref_rw="Matayo 6:24 (byasobanuwe)",
-            ),
-            dict(
-                slug="seven-mountains-one-altar", icon="mountain", color="#241A3D", is_featured=False,
-                title_en="Seven Mountains, One Altar", title_rw="Imisozi Irindwi, Igicaniro Kimwe",
-                hook_en="You don't need seven altars for seven mountains. You need one altar that's strong enough to send you to all seven.",
-                hook_rw="Ntugomba kugira ibicaniro birindwi ku misozi irindwi. Ukeneye igicaniro kimwe gikomeye gishobora kukwohereza kuri iyo yose.",
-                body_en="\n\n".join([
-                    "It's tempting to think politics needs one kind of spirituality, business another, and ministry a third. But the altar that forms you doesn't change by address.",
-                    "The same secret place that shapes a pastor also shapes a teacher, a nurse, a civil servant, an artist. What changes is the mountain you're sent to — not the room you were built in.",
-                    "So don't wait until you reach 'your' mountain to start building the altar. Build it now, wherever you are, and let it send you wherever you're needed.",
-                ]),
-                body_rw="\n\n".join([
-                    "Birashobora kumva ko politiki ikeneye ubwoko bumwe bw'ubuzima bw'umwuka, ubucuruzi ubundi, n'umurimo w'ubutumwa ubundi. Ariko igicaniro cyagukoze ntabwo gihinduka ukurikije aho uri.",
-                    "Ahantu hihishwa hamwe hagenera pasitori niho hagenera umwarimu, umuforomo, umukozi wa Leta, n'umuhanzi. Icyahinduka ni umusozi woherezwaho — atari icyumba wubakiwemo.",
-                    "Bityo, ntutegereze kugera ku musozi wawe kugira ngo utangire kubaka igicaniro. Kibake ubu, aho uri hose, ukireke kikohereze aho ukenewe hose.",
-                ]),
-                verse_text_en="Go and make disciples of all nations.",
-                verse_text_rw="Nimugende mwigishe amahanga yose.",
-                verse_ref_en="Matthew 28:19 (paraphrased)", verse_ref_rw="Matayo 28:19 (byasobanuwe)",
-            ),
-            dict(
-                slug="when-the-fire-feels-distant", icon="flame", color="#E4572E", is_featured=False,
-                title_en="When the Fire Feels Distant", title_rw="Igihe Umuriro Wumva Ukure",
-                hook_en="Dry seasons are not proof God left. Sometimes they're proof the altar has stopped being decoration and started being discipline.",
-                hook_rw="Ibihe by'ubwumye ntabwo ari ikimenyetso cy'uko Imana yagiye. Rimwe na rimwe ni ikimenyetso cy'uko igicaniro kitakiri icyo kuranga gusa ahubwo cyabaye umuco.",
-                body_en="\n\n".join([
-                    "Every person who has kept an altar for any length of time hits a season where it feels like talking to a ceiling. That season is not a malfunction — it's part of the process.",
-                    "Feelings were never the fuel of the altar. Faithfulness is. The evenings you show up dry are worth more than the ones where everything feels alive, because they prove you didn't come for the feeling.",
-                    "Keep the appointment anyway. The whisper you're waiting for usually arrives after the season you wanted to quit in, not before it.",
-                ]),
-                body_rw="\n\n".join([
-                    "Buri muntu wabungabunze igicaniro igihe kirekire agera ku gihe umva nk'uvugana n'urusenge. Icyo gihe si ikibazo — ni igice cy'urugendo.",
-                    "Uruhame ntabwo rwigeze ruba inkwi z'igicaniro. Ubudahemuka ni bwo bwa ngombwa. Amajoro uhagerera ukumva uyumye afite agaciro kurusha ay'uko byose byumva bifite ubuzima, kuko agaragaza ko utazanywe n'uruhame.",
-                    "Komeza igihe cyagenwe uko byaba byose. Ijwi ryoroheje utegereje akenshi riza nyuma y'igihe wumvaga ushaka kureka, atari mbere yaho.",
-                ]),
-                verse_text_en="Let us not become weary in doing good, for at the proper time we will reap a harvest if we do not give up.",
-                verse_text_rw="Ntiducogore gukora icyiza, kuko igihe cyagenwe tuzasarura tutaruhutse.",
-                verse_ref_en="Galatians 6:9", verse_ref_rw="Abagalatiya 6:9",
-            ),
-        ]
-
-        base_time = timezone.now()
-        for i, data in enumerate(articles):
-            slug = data.pop("slug")
-            Article.objects.update_or_create(
-                slug=slug,
-                defaults=dict(
-                    author=author,
-                    status=Article.STATUS_PUBLISHED,
-                    published_at=base_time - datetime.timedelta(days=i * 3),
-                    **data,
-                ),
-            )
-        self.stdout.write("Articles ready.")
+        if created or article.published_at is None:
+            article.published_at = timezone.now()
+            article.save(update_fields=["published_at"])
+        # This seed intentionally replaces the article collection with the
+        # approved Creation of Man article in both languages.
+        Article.objects.exclude(pk=article.pk).delete()
+        self.stdout.write("Articles replaced: Creation of Man / Iremwa Rya Muntu (featured).")
 
     # ------------------------------------------------------------- podcasts
     def seed_podcasts(self):

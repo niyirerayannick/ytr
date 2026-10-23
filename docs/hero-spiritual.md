@@ -1,38 +1,49 @@
-# YTR animated hero logo
+# YTR living emblem revision ? 15 October 2026
 
-## Asset preparation
-- White background removed: the generated SVG contains only traced artwork paths, with no white background rectangle or embedded raster.
-- Transparent format: `static/branding/ytr-logo-layered.svg`. The original PNG remains intact.
-- Structure: twelve color/semantic groups traced from the official 1080px logo, plus a separate SVG light overlay. This is a faithful color-reduced trace, not the original editable vector master. At overlapping silhouettes, geographic regions are used to separate map and people; these are not fully reconstructed independent drawings.
-- A circular warm hero halo behind the transparent artwork preserves the readability of the official black silhouettes; there is no rectangular white field.
+## Element animation
+| Element | Animation and meaning |
+| --- | --- |
+| Cross | Calm radiance begins the story, with a visible light segment descending toward the open Word. |
+| Bible | Light travels along two page contours; a sweep is clipped to the traced Bible itself. Page illumination blooms before streams descend toward Africa. |
+| Dove | Restrained hovering, a sweep through the actual silhouette and soft descending radiance; no cartoon wing flapping. |
+| Fire / embers | Individual traced flame tips sway and lengthen at staggered speeds; descending sparks and rising ash connect the Word with the mission field. |
+| Africa | A gold light band sweeps through the traced map, accompanied by inner illumination and edge radiance. Its outline remains fixed. |
+| Globe | Slow 3px parallax and travelling blue arc highlights intensify near the end of the cycle, suggesting mission beyond Africa. |
+| People | Six separate silhouette groups, each with clothing and equipment details, gently lift and incline with staggered timing. Torch halos respond to the incoming light. |
+| Roots | Light sweeps upward through the original root artwork. Additional travelling root accents also flow upward toward the shared foundation. |
 
-## Animation elements
-- Cross: slow gold radiance with a restrained central light accent.
-- Bible: soft illumination from the open pages.
-- Fire / ash: orange and yellow flame shimmer, five descending sparks and two rising ash points.
-- Globe: blue line shimmer and slowly travelling mission arcs.
-- Africa: subtle edge glow; its original outline is preserved.
-- People: coordinated 1.5px breathing motion, with clothing detail moving together.
-- Roots: gentle glow and travelling light along three root accents.
-- Dove: 3px float with warm radiance, without wing flapping.
+The major effects share an 18-second story clock: Cross ? Word ? revival/Africa ? receiving people ? living roots ? nations. Flames, ash and dove hovering continue gently between story beats. This replaces independent glow loops and the old single moving people band.
 
 ## Hero integration
-- Desktop: reserved right visual column; text and calls to action retain their own space.
-- Through 900px: artwork moves below the content, centered at 230?360px. No symbols are removed. Only three particles remain on mobile, and mission arcs stop moving.
-- Reduced motion: all hero animations and transitions stop, with static light and visible sparks.
-- Accessibility: both decorative SVGs are hidden by an aria-hidden wrapper and are non-focusable. The bilingual heading and existing devotion CTA behavior remain intact.
+- The current desktop layout, text, topic pills and devotion calls to action are retained.
+- Transparent SVG paths contain no white background rectangle or embedded raster. The warm circular halo remains part of the hero CSS rather than the asset.
+- Desktop reserves a separate visual column. At 900px and below, the complete emblem stays centered below the content; none of the core symbols are cropped away.
+- Mobile reduces sparks to three and removes the second expanding wave, while retaining page light, Africa sweep, independent people, roots and mission arcs.
+- Reduced motion stops every continuous movement and leaves the static branded composition, gentle light hierarchy and usable buttons.
+- Decorative artwork is hidden from screen readers and non-focusable. Effects stay within the logo area, away from readable hero content.
 
 ## Technical
-- Reusable partials: hero_logo_art.html, hero_logo_light.html, hero_spiritual_background.html and hero.html.
-- CSS owns all animation. Existing hero-spiritual.js pauses motion offscreen and in hidden tabs. No animation library, GIF, video, canvas or additional runtime JavaScript is required.
-- Inline SVG is approximately 116KB uncompressed; normal HTTP compression can reduce repeated path markup. Seven fixed particles avoid runtime spawning. Small SVG filters provide restrained glow.
-- Fallback: artwork is already present in the HTML and remains a complete static composition if JavaScript is unavailable or animations are unsupported. The standalone SVG is also usable without the hero styles.
-- Rebuild artwork: `venv/Scripts/python.exe scripts/prepare-hero-logo.py` (build-only Pillow, numpy and opencv-python-headless). Then run `npm run build:css`.
+- Inline layered SVG, CSS keyframes and the existing small visibility observer; no new runtime JavaScript or animation library.
+- Reusable partials: hero_logo_art.html and hero_logo_light.html. Styles are consolidated in the final emblem block of static/css/input.css.
+- Static asset: static/branding/ytr-logo-layered.svg, about 127KB uncompressed. Browser-native SVG use references reuse original paths for sweep clipping.
+- scripts/prepare-hero-logo.py reproducibly traces the official raster and applies hand-labelled silhouette regions. This is a color-reduced trace, not the original editable vector master; overlapping artwork is separated with region masks rather than reconstructed hidden anatomy.
+- Six bounded silhouette animations and seven fixed particle nodes; no particle spawning, GIF or video. Transforms, opacity and dash motion do most of the work; bounded SVG glow filters supply radiance.
+- Existing JavaScript pauses animation offscreen and when the document is hidden. Without JavaScript, the HTML still contains the artwork and CSS supplies motion; without animation support, it stays static.
+- Rebuild with scripts/prepare-hero-logo.py (build-only Pillow, numpy, OpenCV), then npm run build:css.
 
 ## QA
-The Playwright hero suite covers 320, 375, 390, 768, 1024 and 1440px, normal/reduced motion and live/upcoming/no-session CTA states. It checks symbol paths, layout separation, aspect ratio, horizontal overflow, keyboard focus, animation pause and console/page errors. Screenshot artifacts are in test-results. Physical device performance is not benchmarked.
+The browser suite exercises 320, 375, 390, 768, 1024 and 1440px in normal and reduced motion, each with live/upcoming/no-session CTA states. In addition to checking overflow, console errors, keyboard focus and offscreen pausing, it samples eleven important animated elements at five times in the story and asserts that their rendered styles change. It verifies that six individual people are present. Reduced-motion cases require zero active hero animations.
 
-Verified result: all 12 Chromium hero tests passed across the six widths and both motion preferences, including all three CTA states. No horizontal overflow or console/page errors. Desktop (1024/1440) and mobile (320) screenshots visually reviewed. Django system check, CSS build and git diff whitespace check passed. CSS build reports the existing outdated Browserslist database notice.
+Physical phone performance and visual playback on physical devices are not benchmarked. Screenshot inspection verifies composition; the timeline assertions verify changing rendered states rather than a physical frame-rate guarantee.
 
-## Increased animation pass
-Flames now move independently with staggered 4?7 second cycles, stretching gently and swaying at their tips. The cross has stronger slow radiance; the dove floats 7px. The Bible releases moving light streams and a breathing bloom; two expanding mission waves pass across Africa toward the globe. Torch halos respond in a staggered sequence, sparks fall more visibly, and brighter light travels down the roots. Mobile retains independent flames and one expanding wave, with fewer overlay effects. Reduced motion disables all new animation; offscreen pausing applies to the new layers as well.
+### Verified results
+| Width | Normal motion | Reduced motion | Overflow / console errors |
+| --- | --- | --- | --- |
+| 320 | Pass | Pass | None |
+| 375 | Pass | Pass | None |
+| 390 | Pass | Pass | None |
+| 768 | Pass | Pass | None |
+| 1024 | Pass | Pass | None |
+| 1440 | Pass | Pass | None |
+
+All 12 Chromium tests passed in one run (2.0 minutes), covering 36 page states. The 320px and 1440px screenshots were visually reviewed. CSS build, Django system check and git diff whitespace check passed. The CSS build retains the existing outdated Browserslist database notice. Final result: the existing layout is preserved, with individually animated symbols contributing to a connected story and no white asset background.

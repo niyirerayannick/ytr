@@ -1,7 +1,9 @@
 from django.core.cache import cache
 from django.core.paginator import Paginator
 from django.http import HttpResponse, HttpResponseBadRequest
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, render, redirect
+from django.views.decorators.cache import never_cache
+from .schedule import get_morning_devotion_status
 
 from apps.core.card_rendering import FORMATS, SQUARE
 from apps.core.models import SiteSettings
@@ -29,6 +31,7 @@ _SHARE_COPY = {
 }
 
 
+@never_cache
 def morning_devotion_list(request):
     sessions = MorningDevotionSession.objects.filter(
         status=MorningDevotionSession.STATUS_PUBLISHED,
@@ -47,8 +50,6 @@ def morning_devotion_list(request):
         "page_obj": page_obj,
         "active_filter": active_filter,
     })
-    if not request.GET.get("page"):
-        response = mark_public_cacheable(response, request)
     return response
 
 
@@ -113,3 +114,20 @@ def morning_devotion_cover(request, slug):
     response["Cache-Control"] = "public, max-age=86400"
     response["ETag"] = key
     return response
+
+
+@never_cache
+def recurring_status(request):
+    variant = "hero" if request.GET.get("variant") == "hero" else "card"
+    return render(request, f"morning_devotions/recurring_{variant}.html", {
+        "recurring_devotion": get_morning_devotion_status(),
+    })
+
+
+@never_cache
+def recurring_join(request):
+    status = get_morning_devotion_status()
+    if not status.is_live:
+        return redirect("morning_devotions:list")
+    # Fixed trusted destination; query strings and archived meet_url are ignored.
+    return redirect(status.meet_url_if_live)

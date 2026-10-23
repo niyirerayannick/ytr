@@ -28,28 +28,14 @@
 
       <div class="md-detail">
         <div class="md-card-top">
-          {% if session.session_state == "live" %}
-            <span class="md-state md-state-live"><span class="md-live-dot"></span> <span class="i18n-en">LIVE NOW</span><span class="i18n-rw">BIRATANGIYE</span></span>
-          {% elif session.session_state == "starting_soon" %}
-            <span class="md-state md-state-soon"><span class="i18n-en">Starting soon</span><span class="i18n-rw">Bigiye gutangira</span></span>
-          {% elif session.session_state == "upcoming" %}
-            <span class="md-state md-state-upcoming">{{ session.start_datetime|date:"D, M j · g:i A" }}</span>
-          {% else %}
-            <span class="md-state md-state-finished"><span class="i18n-en">Finished</span><span class="i18n-rw">Byarangiye</span></span>
-          {% endif %}
+<span class="md-state md-state-finished">Archive &middot; {{ session.start_datetime|date:"D, M j" }}</span>
         </div>
 
         <h1>{{ session.title_en }}</h1>
         {% if session.scripture_reference %}<p class="md-scripture">{{ session.scripture_reference }}</p>{% endif %}
         {% if session.speaker %}<p class="md-speaker">{{ session.speaker.name }}</p>{% endif %}
 
-        {% if session.can_join_live %}
-        <div class="md-actions">
-          <a class="btn btn-live" href="{{ session.meet_url }}" target="_blank" rel="noopener">
-            <span class="i18n-en">Join Live</span><span class="i18n-rw">Injira mu Isengesho</span>
-          </a>
-        </div>
-        {% endif %}
+
 
         {% if session.description_en or session.description_rw %}
         <p class="md-description i18n-en">{{ session.description_en }}</p>

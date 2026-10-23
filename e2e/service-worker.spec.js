@@ -4,6 +4,7 @@ const { readAllCacheEntries } = require("./helpers");
 // Production intentionally skips registration on localhost. Register explicitly
 // here so this suite can exercise the unchanged worker on its local test origin.
 test.beforeEach(async ({ page }) => {
+  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
   await page.addInitScript(() => window.addEventListener('load', () => {
     navigator.serviceWorker.register('/service-worker.js');
   }));
@@ -63,9 +64,28 @@ test.describe("cache storage contents (item 9)", () => {
       expect(entry.url, `cache entry ${entry.url} must not be a private path`).not.toMatch(forbidden);
     }
 
-    const shellEntries = entries.filter((e) => e.cache === "ytr-shell-v2").map((e) => new URL(e.url).pathname);
+    const shellEntries = entries.filter((e) => e.cache.startsWith("ytr-shell-v")).map((e) => new URL(e.url).pathname);
+    expect(shellEntries.length).toBeGreaterThan(0);
     for (const path of shellEntries) {
       expect(path).toMatch(/\/static\/|offline\.html/);
     }
   });
+});
+
+
+test('recurring live pages and actions are never cached or available offline', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.goto('/morning-devotions/');
+  await page.evaluate(async () => {
+    await fetch('/morning-devotions/live/status/');
+    await fetch('/morning-devotions/live/join/', { redirect: 'manual' });
+  });
+  const entries = await readAllCacheEntries(page);
+  expect(entries.filter(entry => new URL(entry.url).pathname.startsWith('/morning-devotions/'))).toEqual([]);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('[data-devotion-join]')).toHaveCount(0);
+  await expect(page.getByText("You're offline", { exact: false }).first()).toBeVisible();
+  await context.setOffline(false);
 });

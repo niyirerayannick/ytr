@@ -394,15 +394,16 @@ class MorningDevotionCoverViewTests(TestCase):
 
 
 class MemberDashboardMorningDevotionTests(TestCase):
-    def test_upcoming_session_shows_on_member_dashboard(self):
+    def test_member_dashboard_uses_recurring_schedule_not_archive(self):
         _make_session(title_en="Dashboard Session")
         User.objects.create_user("reader", "reader@example.com", "password123", is_active=True)
         self.client.force_login(User.objects.get(username="reader"))
         response = self.client.get(reverse("dashboard:member_home"))
-        self.assertContains(response, "Dashboard Session")
+        self.assertNotContains(response, "Dashboard Session")
+        self.assertContains(response, "Every Tuesday &amp; Friday")
 
-    def test_no_session_shows_empty_state(self):
+    def test_no_archive_still_shows_recurring_schedule(self):
         User.objects.create_user("reader2", "reader2@example.com", "password123", is_active=True)
         self.client.force_login(User.objects.get(username="reader2"))
         response = self.client.get(reverse("dashboard:member_home"))
-        self.assertContains(response, "No Morning Devotion is scheduled yet.")
+        self.assertContains(response, "Every Tuesday &amp; Friday")

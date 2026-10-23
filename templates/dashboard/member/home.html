@@ -49,36 +49,8 @@
 </div>
 
 <div class="dash-card">
-  <div class="dash-card-head">
-    <h3>{% if morning_devotion.session_state == "finished" %}Today's Morning Devotion{% else %}Morning Devotion{% endif %}</h3>
-    {% if morning_devotion.session_state == "live" %}
-      <span class="badge badge-published">Live now</span>
-    {% elif morning_devotion.session_state == "starting_soon" %}
-      <span class="badge badge-published">Starting soon</span>
-    {% elif morning_devotion.session_state == "upcoming" %}
-      <span class="badge badge-published">{{ morning_devotion.start_datetime|date:"D, M j · g:i A" }}</span>
-    {% endif %}
-  </div>
-  {% if morning_devotion %}
-    <p class="ytr-card-title">{{ morning_devotion.title_en }}</p>
-    {% if morning_devotion.scripture_reference %}<p class="ytr-muted">{{ morning_devotion.scripture_reference }}</p>{% endif %}
-    <div class="ytr-inline-actions">
-      {% if morning_devotion.can_join_live %}
-        <a class="btn-sm btn-sm-ember" href="{{ morning_devotion.meet_url }}" target="_blank" rel="noopener">Join Live</a>
-      {% endif %}
-      {% if morning_devotion.has_audio %}
-        <a class="btn-sm btn-sm-ember" href="{{ morning_devotion.get_absolute_url }}">Listen{% if morning_devotion.audio_duration %} — {{ morning_devotion.audio_duration }}{% endif %}</a>
-      {% endif %}
-      {% if morning_devotion.has_summary %}
-        <a class="btn-text" href="{{ morning_devotion.get_absolute_url }}">Read Summary</a>
-      {% endif %}
-      {% if not morning_devotion.can_join_live and not morning_devotion.has_audio and not morning_devotion.has_summary %}
-        <a class="btn-text" href="{{ morning_devotion.get_absolute_url }}">Open session</a>
-      {% endif %}
-    </div>
-  {% else %}
-    <p class="dash-empty">No Morning Devotion is scheduled yet.</p>
-  {% endif %}
+  {% include "morning_devotions/recurring_card.html" %}
+  <p><a class="btn-text" href="{% url 'morning_devotions:list' %}#devotion-archive">Read &middot; Listen &middot; Watch the archive</a></p>
 </div>
 
 <div class="dash-card">

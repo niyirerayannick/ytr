@@ -76,7 +76,7 @@ npm run build:css                # one-off build -> static/css/dist.css
 
 # 5. Set up the database
 python manage.py migrate
-python manage.py seed_demo_content    # loads sample content + demo accounts
+python manage.py seed_demo_content    # loads content + demo accounts; replaces ALL articles with featured Creation of Man (EN/RW)
 python manage.py createsuperuser      # your first Admin login
 
 # 6. Run it

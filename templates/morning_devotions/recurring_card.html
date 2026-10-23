@@ -1,0 +1,18 @@
+{% load tz %}{% timezone "Africa/Kigali" %}
+<div class="recurring-devotion" data-recurring-devotion="card" data-refresh-after="{{ recurring_devotion.refresh_after_seconds }}" data-refresh-at="{{ recurring_devotion.refresh_at|date:'c' }}" data-status-url="{% url 'morning_devotions:status' %}">
+  <h3><span class="i18n-en">Morning Devotion</span><span class="i18n-rw">Isengesho ryo mu Gitondo</span></h3>
+  <p><span class="i18n-en">Every Tuesday &amp; Friday</span><span class="i18n-rw">Buri wa Kabiri no kuwa Gatanu</span><br>5:00 AM &ndash; 6:20 AM &middot; Africa/Kigali</p>
+  {% if recurring_devotion.is_live %}
+    <p class="md-state md-state-live"><span class="md-live-dot" aria-hidden="true"></span> LIVE NOW</p>
+  {% elif recurring_devotion.is_starting_soon %}
+    <p class="md-state md-state-soon">Starting Soon</p><p>Morning Devotion starts at 5:00 AM</p>
+  {% elif recurring_devotion.state == "finished" %}
+    <p>Today's Morning Devotion has ended.</p><p>Next Morning Devotion</p>
+  {% else %}<p>Next Session</p>{% endif %}
+  <p>{{ recurring_devotion.display_start|date:"l, j F Y" }} &middot; 5:00 AM &ndash; 6:20 AM</p>
+  {% if recurring_devotion.is_live %}
+    <a class="btn btn-live" data-devotion-join href="{% url 'morning_devotions:join' %}" target="_blank" rel="noopener noreferrer">Join Morning Devotion</a>
+  {% else %}
+    <a class="btn-text" href="{% url 'morning_devotions:list' %}#recurring-schedule">View Schedule</a>
+  {% endif %}
+</div>{% endtimezone %}
