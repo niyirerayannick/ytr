@@ -1,11 +1,15 @@
 from django.shortcuts import render
 
-from .models import BeliefPoint, CallTimelineEntry, SevenMountain
+from . import content
 
 
 def about(request):
     return render(request, "about/about.html", {
-        "timeline": CallTimelineEntry.objects.all(),
-        "beliefs": BeliefPoint.objects.all(),
-        "mountains": SevenMountain.objects.all(),
+        "mission_en": content.MISSION_EN,
+        "mission_rw": content.MISSION_RW,
+        "vision_en": content.VISION_EN,
+        "vision_rw": content.VISION_RW,
+        "timeline": content.TIMELINE,
+        "beliefs": content.PILLARS,
+        "mountains": content.MOUNTAINS,
     })

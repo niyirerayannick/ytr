@@ -18,7 +18,7 @@ states = {'upcoming': (4, 44), 'starting_soon': (4, 45), 'live': (5, 0), 'finish
 with transaction.atomic():
     user = get_user_model().objects.create_user(username='qa-recurring-' + uuid4().hex[:12])
     for state, (hour, minute) in states.items():
-        now = datetime(2026, 10, 20, hour, minute, tzinfo=ZoneInfo('Africa/Kigali'))
+        now = datetime(2026, 10, 20, hour, minute, tzinfo=ZoneInfo('Africa/Maputo'))
         with patch('apps.morning_devotions.schedule.timezone.now', return_value=now):
             client = Client()
             for name, url in [('home', '/'), ('schedule', '/morning-devotions/')]:
@@ -29,9 +29,10 @@ with transaction.atomic():
             response = client.get('/dashboard/member/')
             assert response.status_code == 200
             (out / f'{state}-member.html').write_bytes(response.content)
-            for variant in ('hero', 'card'):
+            for variant in ('hero', 'card', 'home'):
                 markup = render_to_string(f'morning_devotions/recurring_{variant}.html', {
                     'recurring_devotion': get_morning_devotion_status(),
                 })
-                (out / f'{state}-{variant}.html').write_text(markup, encoding='utf-8')
+                fixture_name = 'home-schedule' if variant == 'home' else variant
+                (out / f'{state}-{fixture_name}.html').write_text(markup, encoding='utf-8')
     transaction.set_rollback(True)

@@ -1,0 +1,6 @@
+{% spaceless %}
+{% with weekday=date|date:"w" month=date|date:"n" %}
+{% if weekday == "0" %}Ku Cyumweru{% elif weekday == "1" %}Ku wa Mbere{% elif weekday == "2" %}Ku wa Kabiri{% elif weekday == "3" %}Ku wa Gatatu{% elif weekday == "4" %}Ku wa Kane{% elif weekday == "5" %}Ku wa Gatanu{% else %}Ku wa Gatandatu{% endif %}, {{ date|date:"j" }}
+{% if month == "1" %}Mutarama{% elif month == "2" %}Gashyantare{% elif month == "3" %}Werurwe{% elif month == "4" %}Mata{% elif month == "5" %}Gicurasi{% elif month == "6" %}Kamena{% elif month == "7" %}Nyakanga{% elif month == "8" %}Kanama{% elif month == "9" %}Nzeri{% elif month == "10" %}Ukwakira{% elif month == "11" %}Ugushyingo{% else %}Ukuboza{% endif %} {{ date|date:"Y" }}
+{% endwith %}
+{% endspaceless %}

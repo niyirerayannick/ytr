@@ -24,13 +24,14 @@ for (const width of [320, 375, 390, 768, 1024, 1440]) {
         return route.fulfill({ status: 200, contentType: 'text/html', body: html });
       });
       await page.route('**/morning-devotions/live/status/**', route => {
-        const variant = new URL(route.request().url()).searchParams.get('variant') === 'hero' ? 'hero' : 'card';
+        const requested = new URL(route.request().url()).searchParams.get('variant');
+        const variant = requested === 'hero' ? 'hero' : requested === 'home' ? 'home-schedule' : 'card';
         return route.fulfill({ contentType: 'text/html', body: fs.readFileSync(`test-results/recurring-fixtures/${state}-${variant}.html`, 'utf8') });
       });
       for (state of ['live', 'upcoming', 'starting_soon', 'finished']) {
         await page.goto('/', { waitUntil: 'networkidle' });
         const hero = page.locator('.hero-spiritual');
-        await expect(hero.locator('h1')).toContainText('The altar comes before the platform.');
+        await expect(hero.locator('h1')).toContainText('An altar that shapes a generation.');
         await expect(hero.locator('.hero-spiritual-background')).toHaveAttribute('aria-hidden', 'true');
         const artwork = hero.locator('.hero-logo-art');
         await expect(artwork).toHaveAttribute('viewBox', '0 0 1080 1080');
@@ -43,7 +44,7 @@ for (const width of [320, 375, 390, 768, 1024, 1440]) {
         expect(stage.x >= heading.x + heading.width || stage.y >= heading.y + heading.height).toBe(true);
 
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-        if (state === 'live') await expect(hero.getByRole('link', { name: 'Join Morning Devotion' })).toBeVisible();
+        if (state === 'live') await expect(hero.getByRole('link', { name: 'Join Mass Devotion' })).toBeVisible();
         if (state !== 'live') {
           await expect(hero.getByRole('link', { name: 'View Schedule' })).toBeVisible();
           await expect(hero.locator('[data-devotion-join]')).toHaveCount(0);

@@ -1,15 +1,22 @@
 {% extends "base.html" %}
 {% load ytr_icons %}
-{% block title %}Library — Youth Time Revival{% endblock %}
+{% block title %}Library for Scripture and discipleship — Youth Time Revival{% endblock %}
+{% block title_rw %}Isomero ry’Ibyanditswe Byera no gutoza abigishwa — Youth Time Revival{% endblock %}
 
+{% block meta_description %}Explore resources for the study of Scripture, spiritual growth and discipleship in the life of God.{% endblock %}
+{% block og_description %}Explore resources for the study of Scripture, spiritual growth and discipleship in the life of God.{% endblock %}
+
+{% comment %}New Kinyarwanda content is a draft requiring ministry leadership review before production publication.{% endcomment %}
+{% block meta_description_rw %}Soma ibifasha kwiga Ibyanditswe Byera, gukura mu mwuka no gutozwa kuba abigishwa mu buzima bw’Imana.{% endblock %}
+{% block og_description_rw %}Soma ibifasha kwiga Ibyanditswe Byera, gukura mu mwuka no gutozwa kuba abigishwa mu buzima bw’Imana.{% endblock %}
 {% block content %}
 <section id="view-library">
   <div class="section">
     <div class="wrap">
       <div class="section-head">
         <h2><span class="i18n-en">Library</span><span class="i18n-rw">Isomero</span></h2>
-        <p class="i18n-en">Scripture, hymns, and books that have shaped this movement.</p>
-        <p class="i18n-rw">Ibyanditswe Byera, indirimbo, n'ibitabo byagize uruhare mu iterambere ry'uyu muvuko.</p>
+        <p class="i18n-en">Explore resources for the study of Scripture, spiritual growth and discipleship in the life of God.</p>
+        <p class="i18n-rw">Soma ibifasha kwiga Ibyanditswe Byera, gukura mu mwuka no gutozwa kuba abigishwa mu buzima bw’Imana.</p>
       </div>
       <div class="book-grid">
         {% for book in books %}

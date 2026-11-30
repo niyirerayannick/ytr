@@ -16,3 +16,23 @@ class AboutViewTests(TestCase):
         )
         response = self.client.get(reverse("about:about"))
         self.assertContains(response, "Politics")
+
+    def test_approved_copy_does_not_use_or_overwrite_historical_mountains(self):
+        mountain = SevenMountain.objects.create(
+            name_en="Finance", name_rw="Imari",
+            description_en="Historical copy", description_rw="Historical copy",
+        )
+        response = self.client.get(reverse("about:about"))
+        self.assertEqual(
+            [m["name_en"] for m in response.context["mountains"]],
+            ["Politics", "Entertainment", "Education", "Health", "Family", "Religion", "Business"],
+        )
+        for item in response.context["mountains"][-3:]:
+            self.assertFalse(item.get("description_en"))
+            self.assertFalse(item.get("description_rw"))
+        self.assertNotContains(response, "Historical copy")
+        self.assertContains(response, "Chayil Foundation")
+        self.assertNotContains(response, "Kinyarwanda translation draft:")
+        mountain.refresh_from_db()
+        self.assertEqual(mountain.name_en, "Finance")
+        self.assertEqual(mountain.description_en, "Historical copy")

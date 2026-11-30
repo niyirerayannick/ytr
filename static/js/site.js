@@ -28,6 +28,20 @@
   /* ---------- LANGUAGE TOGGLE (instant, client-side, persisted) ---------- */
   function setLang(lang) {
     document.body.classList.toggle("lang-rw", lang === "rw");
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-calendar-download]').forEach(function (link) {
+      var calendarUrl = new URL(link.href, window.location.href);
+      calendarUrl.searchParams.set("lang", lang);
+      link.href = calendarUrl.href;
+    });
+    document.querySelectorAll('title[data-rw], meta[data-rw]').forEach(function (el) {
+      var isTitle = el.tagName === "TITLE";
+      if (!el.hasAttribute("data-en")) el.setAttribute("data-en", isTitle ? el.textContent : el.content);
+      var value = el.getAttribute("data-" + lang);
+      if (!value) return;
+      if (isTitle) el.textContent = value;
+      else el.content = value;
+    });
     document.querySelectorAll("[data-language]").forEach(function (button) {
       var active = button.getAttribute("data-language") === lang;
       button.classList.toggle("active", active);

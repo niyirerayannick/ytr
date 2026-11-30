@@ -1,0 +1,7 @@
+{% with remaining=recurring_devotion.countdown %}
+<p class="home-mass-countdown" role="timer" aria-live="off">
+  <span class="home-mass-countdown-label"><span class="i18n-en">Next session in</span><span class="i18n-rw">Isengesho rikurikira mu</span></span>
+  <span class="i18n-en" data-countdown-value="en">{{ remaining.days }}d {{ remaining.hours|stringformat:"02d" }}h {{ remaining.minutes|stringformat:"02d" }}m {{ remaining.seconds|stringformat:"02d" }}s</span>
+  <span class="i18n-rw" data-countdown-value="rw">Iminsi {{ remaining.days }} · {{ remaining.hours|stringformat:"02d" }}:{{ remaining.minutes|stringformat:"02d" }}:{{ remaining.seconds|stringformat:"02d" }}</span>
+</p>
+{% endwith %}

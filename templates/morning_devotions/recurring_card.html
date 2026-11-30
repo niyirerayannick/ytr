@@ -1,17 +1,17 @@
-{% load tz %}{% timezone "Africa/Kigali" %}
+{% load tz %}{% timezone recurring_devotion.event.timezone %}
 <div class="recurring-devotion" data-recurring-devotion="card" data-refresh-after="{{ recurring_devotion.refresh_after_seconds }}" data-refresh-at="{{ recurring_devotion.refresh_at|date:'c' }}" data-status-url="{% url 'morning_devotions:status' %}">
-  <h3><span class="i18n-en">Morning Devotion</span><span class="i18n-rw">Isengesho ryo mu Gitondo</span></h3>
-  <p><span class="i18n-en">Every Tuesday &amp; Friday</span><span class="i18n-rw">Buri wa Kabiri no kuwa Gatanu</span><br>5:00 AM &ndash; 6:20 AM &middot; Africa/Kigali</p>
+  <h3>{{ recurring_devotion.event.name }}</h3>
+  <p><span class="i18n-en">{{ recurring_devotion.event.recurrence_en }}</span><span class="i18n-rw">{{ recurring_devotion.event.recurrence_rw }}</span><br>{{ recurring_devotion.display_start|date:"g:i A" }} &ndash; {{ recurring_devotion.display_end|date:"g:i A" }} &middot; {{ recurring_devotion.timezone_label }} &middot; {{ recurring_devotion.event.platform }}</p>
   {% if recurring_devotion.is_live %}
-    <p class="md-state md-state-live"><span class="md-live-dot" aria-hidden="true"></span> LIVE NOW</p>
+    <p class="md-state md-state-live"><span class="md-live-dot" aria-hidden="true"></span><span class="i18n-en">Devotion is live · Scheduled prayer time</span><span class="i18n-rw">Igihe cya Mass Devotion kirageze · Igihe cy’isengesho cyagenwe</span></p>
   {% elif recurring_devotion.is_starting_soon %}
-    <p class="md-state md-state-soon">Starting Soon</p><p>Morning Devotion starts at 5:00 AM</p>
+    <p class="md-state md-state-soon"><span class="i18n-en">Starting Soon</span><span class="i18n-rw">Biratangira vuba</span></p>
   {% elif recurring_devotion.state == "finished" %}
-    <p>Today's Morning Devotion has ended.</p><p>Next Morning Devotion</p>
-  {% else %}<p>Next Session</p>{% endif %}
-  <p>{{ recurring_devotion.display_start|date:"l, j F Y" }} &middot; 5:00 AM &ndash; 6:20 AM</p>
+    <p><span class="i18n-en">Today's Mass Devotion has ended.</span><span class="i18n-rw">Mass Devotion y’uyu munsi irarangiye.</span></p>
+  {% else %}<p><span class="i18n-en">Next Session</span><span class="i18n-rw">Isengesho rikurikira</span></p>{% endif %}
+  <p><span class="i18n-en">{{ recurring_devotion.display_start|date:"l, j F Y" }}</span><span class="i18n-rw">{% include "morning_devotions/date_rw.html" with date=recurring_devotion.display_start only %}</span></p>
   {% if recurring_devotion.is_live %}
-    <a class="btn btn-live" data-devotion-join href="{% url 'morning_devotions:join' %}" target="_blank" rel="noopener noreferrer">Join Morning Devotion</a>
+    <a class="btn btn-live" data-devotion-join href="{% url 'morning_devotions:join' %}" target="_blank" rel="noopener noreferrer"><span class="i18n-en">Join Mass Devotion</span><span class="i18n-rw">Twifatanye muri Mass Devotion</span></a>
   {% else %}
     <a class="btn-text" href="{% url 'morning_devotions:list' %}#recurring-schedule">View Schedule</a>
   {% endif %}

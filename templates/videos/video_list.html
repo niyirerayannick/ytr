@@ -1,15 +1,22 @@
 {% extends "base.html" %}
 {% load ytr_icons %}
-{% block title %}Videos — Youth Time Revival{% endblock %}
+{% block title %}Videos for faith and revival — Youth Time Revival{% endblock %}
+{% block title_rw %}Videwo zo kwizera n’ububyutse — Youth Time Revival{% endblock %}
 
+{% block meta_description %}Explore messages that ground us in Scripture, strengthen faith and call a generation to revival.{% endblock %}
+{% block og_description %}Explore messages that ground us in Scripture, strengthen faith and call a generation to revival.{% endblock %}
+
+{% comment %}New Kinyarwanda content is a draft requiring ministry leadership review before production publication.{% endcomment %}
+{% block meta_description_rw %}Reba ubutumwa budushingisha imizi mu Byanditswe Byera, bugakomeza kwizera kandi bugahamagarira igisekuru ububyutse.{% endblock %}
+{% block og_description_rw %}Reba ubutumwa budushingisha imizi mu Byanditswe Byera, bugakomeza kwizera kandi bugahamagarira igisekuru ububyutse.{% endblock %}
 {% block content %}
 <section id="view-videos">
   <div class="section">
     <div class="wrap">
       <div class="section-head">
         <h2><span class="i18n-en">Videos</span><span class="i18n-rw">Videwo</span></h2>
-        <p class="i18n-en">Messages from the altar, testimonies from the field, and full Sunday teaching.</p>
-        <p class="i18n-rw">Ubutumwa buva ku gicaniro, ubuhamya, n'inyigisho zuzuye zo ku Cyumweru.</p>
+        <p class="i18n-en">Explore messages that ground us in Scripture, strengthen faith and call a generation to revival.</p>
+        <p class="i18n-rw">Reba ubutumwa budushingisha imizi mu Byanditswe Byera, bugakomeza kwizera kandi bugahamagarira igisekuru ububyutse.</p>
       </div>
 
       {% if featured_video %}

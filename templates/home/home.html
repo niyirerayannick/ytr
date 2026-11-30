@@ -1,40 +1,15 @@
 {% extends "base.html" %}
 {% load ytr_icons static %}
-{% block title %}Youth Time Revival{% endblock %}
+{% block title %}An altar that shapes a generation — Youth Time Revival{% endblock %}
+{% block title_rw %}Igicaniro kibaka igisekuru — Youth Time Revival{% endblock %}
 
+{% comment %}New Kinyarwanda content is a draft requiring ministry leadership review before production publication.{% endcomment %}
 {% block content %}
 <section id="view-home">
   {% include "home/partials/hero.html" %}
   {% include "home/partials/journey.html" %}
 
-  <div class="section">
-    <div class="wrap">
-      <div class="today-grid">
-        <div class="today-card dark">
-          <div class="kicker">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M12 18v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M3 12h3M18 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/><circle cx="12" cy="12" r="4"/></svg>
-            <span class="i18n-en">Today's Devotion</span><span class="i18n-rw">Iyubahiro ry'Uyu Munsi</span>
-          </div>
-          {% if devotion %}
-            <h3>{{ devotion.verse_ref }}</h3>
-            <p class="i18n-en">{{ devotion.verse_text_en }}</p>
-            <p class="i18n-rw">{{ devotion.verse_text_rw }}</p>
-          {% else %}
-            <h3><span class="i18n-en">Coming soon</span><span class="i18n-rw">Bizaza vuba</span></h3>
-          {% endif %}
-          <div class="row-actions">
-            <a class="btn-text" href="{% url 'devotions:list' %}"><span class="i18n-en">Read in full</span><span class="i18n-rw">Soma byose</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-          </div>
-        </div>
-        <div class="today-card">
-          {% include "morning_devotions/recurring_card.html" %}
-          <p><a class="btn-text" href="{% url 'morning_devotions:list' %}#devotion-archive">Read &middot; Listen &middot; Watch the archive</a></p>
-        </div>
-      </div>
-    </div>
-  </div>
+  {% include "home/partials/morning_devotion.html" %}
 
   {% if gathering %}
   <div class="section section-alt">
@@ -86,8 +61,8 @@
     <div class="wrap">
       <div class="section-head">
         <h2><span class="i18n-en">From the articles</span><span class="i18n-rw">Ibyanditswe bishya</span></h2>
-        <p class="i18n-en">Teaching for the altar life, written in English and Kinyarwanda — choose the language you read best.</p>
-        <p class="i18n-rw">Inyigisho z'ubuzima bw'igicaniro, zanditswe mu Cyongereza no mu Kinyarwanda — hitamo ururimi wumva neza.</p>
+        <p class="i18n-en">Teaching rooted in Scripture to nurture disciples and equip a generation for the Kingdom agenda.</p>
+        <p class="i18n-rw">Inyigisho zishingiye ku Byanditswe Byera zo kurera abigishwa no gutegurira igisekuru umugambi w’Ubwami bw’Imana.</p>
       </div>
       <div class="article-grid article-grid--wide">
         {% for article in articles %}

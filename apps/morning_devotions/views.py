@@ -4,6 +4,7 @@ from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.cache import never_cache
 from .schedule import get_morning_devotion_status
+from .calendar import recurring_calendar
 
 from apps.core.card_rendering import FORMATS, SQUARE
 from apps.core.models import SiteSettings
@@ -118,10 +119,25 @@ def morning_devotion_cover(request, slug):
 
 @never_cache
 def recurring_status(request):
-    variant = "hero" if request.GET.get("variant") == "hero" else "card"
+    variant = request.GET.get("variant", "card")
+    if variant not in ("hero", "home", "card"):
+        variant = "card"
     return render(request, f"morning_devotions/recurring_{variant}.html", {
         "recurring_devotion": get_morning_devotion_status(),
     })
+
+
+@never_cache
+def recurring_calendar_download(request):
+    language = request.GET.get("lang", "en")
+    if language not in ("en", "rw"):
+        return HttpResponseBadRequest("Unsupported language")
+    response = HttpResponse(
+        recurring_calendar(get_morning_devotion_status(), language),
+        content_type="text/calendar; charset=utf-8",
+    )
+    response["Content-Disposition"] = 'attachment; filename="youth-time-revival-mass-devotion.ics"'
+    return response
 
 
 @never_cache

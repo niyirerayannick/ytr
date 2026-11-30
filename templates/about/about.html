@@ -1,23 +1,36 @@
 {% extends "base.html" %}
-{% load ytr_icons %}
-{% block title %}About Us — Youth Time Revival{% endblock %}
+{% load ytr_icons static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/about-mandate.css' %}">{% endblock %}
+{% block title %}About Chayil Foundation — Youth Time Revival{% endblock %}
+{% block title_rw %}Ibyerekeye Chayil Foundation — Youth Time Revival{% endblock %}
 
+{% block meta_description %}Discover Chayil Foundation: its vision, mission, story, pillars of prayer, faith and the Holy Spirit, and mandate to the seven mountains.{% endblock %}
+{% block og_description %}Chayil Foundation: building hearts and shaping a generation through the life of God.{% endblock %}
+
+{% comment %}New Kinyarwanda content is a draft requiring ministry leadership review before production publication.{% endcomment %}
+{% block meta_description_rw %}Menya Chayil Foundation: icyerekezo, intego, amateka, inkingi z’isengesho, kwizera n’Umwuka Wera, n’inshingano ku misozi irindwi.{% endblock %}
+{% block og_description_rw %}Menya Chayil Foundation: icyerekezo, intego, amateka, inkingi z’isengesho, kwizera n’Umwuka Wera, n’inshingano ku misozi irindwi.{% endblock %}
 {% block content %}
 <section id="view-about">
   <div class="section">
     <div class="wrap">
+      <div class="section-head">
+        <h2><span class="i18n-en">About Chayil Foundation</span><span class="i18n-rw">Ibyerekeye Chayil Foundation</span></h2>
+        <p class="i18n-en">Chayil Foundation was birthed from the fire of a call to build hearts that become agents of transformation through the fullness of the life of God. It is an altar that shapes a generation called to restore the glory of God in people and bring forth societal transformation.</p>
+        <p class="i18n-rw">Chayil Foundation yavutse mu muriro w’umuhamagaro wo kubaka imitima iba umusemburo w’impinduka binyuze mu kuzura k’ubuzima bw’Imana. Ni igicaniro kibaka igisekuru cyahamagariwe kugarura ubwiza bw’Imana mu bantu no kuzana impinduka mu muryango mugari.</p>
+      </div>
       <div class="mv-grid">
         <div class="mv-block">
-          <div class="tag i18n-en">MISSION</div><div class="tag i18n-rw">INTUMWA</div>
-          <h3><span class="i18n-en">Our mission</span><span class="i18n-rw">Intumwa yacu</span></h3>
-          <p class="i18n-en">{{ site_settings.mission_en }}</p>
-          <p class="i18n-rw">{{ site_settings.mission_rw }}</p>
+          <div class="tag i18n-en">MISSION</div><div class="tag i18n-rw">INTEGO</div>
+          <h3><span class="i18n-en">Our mission</span><span class="i18n-rw">Intego yacu</span></h3>
+          <p class="i18n-en">{{ mission_en }}</p>
+          <p class="i18n-rw">{{ mission_rw }}</p>
         </div>
         <div class="mv-block">
-          <div class="tag i18n-en">VISION</div><div class="tag i18n-rw">IJAMBO</div>
-          <h3><span class="i18n-en">Our vision</span><span class="i18n-rw">Ijambo ryacu</span></h3>
-          <p class="i18n-en">{{ site_settings.vision_en }}</p>
-          <p class="i18n-rw">{{ site_settings.vision_rw }}</p>
+          <div class="tag i18n-en">VISION</div><div class="tag i18n-rw">ICYEREKEZO</div>
+          <h3><span class="i18n-en">Our vision</span><span class="i18n-rw">Icyerekezo cyacu</span></h3>
+          <p class="i18n-en">{{ vision_en }}</p>
+          <p class="i18n-rw">{{ vision_rw }}</p>
         </div>
       </div>
     </div>
@@ -26,21 +39,19 @@
   <div class="section section-night">
     <div class="wrap">
       <div class="section-head">
-        <h2><span class="i18n-en">The call</span><span class="i18n-rw">Ihamagarwa</span></h2>
-        <p class="i18n-en">Told in the founder's own words — written separately in each language, not translated.</p>
-        <p class="i18n-rw">Nkuko byavuzwe n'uwatangije uyu muvuko — mu magambo ye bwite.</p>
+        <h2><span class="i18n-en">Our Story — Called by the Father</span><span class="i18n-rw">Amateka yacu — Twahamagawe na Data</span></h2>
+        <p class="i18n-en">From receiving the seed to an altar of prayer and a call to revival.</p>
+        <p class="i18n-rw">Kuva mu kwakira imbuto kugera ku gicaniro cy’isengesho n’umuhamagaro w’ububyutse.</p>
       </div>
       <div class="timeline">
         {% for entry in timeline %}
         <div class="timeline-item">
           <div class="year">{{ entry.year }}</div>
+          <h3><span class="i18n-en">{{ entry.title_en }}</span><span class="i18n-rw">{{ entry.title_rw }}</span></h3>
           <p class="i18n-en">{{ entry.body_en }}</p>
           <p class="i18n-rw kn-text">{{ entry.body_rw }}</p>
         </div>
         {% endfor %}
-      </div>
-      <div class="lang-note" style="border-color:var(--line-night); color:rgba(246,239,224,0.6)">
-        Note for the YTR team: the Kinyarwanda paragraphs above keep your original wording exactly as given. The English paragraphs are an independent retelling, not a translation — please have the founder review both before publishing.
       </div>
     </div>
   </div>
@@ -48,37 +59,43 @@
   <div class="section">
     <div class="wrap">
       <div class="section-head">
-        <h2><span class="i18n-en">What we believe</span><span class="i18n-rw">Ibyo Twemera</span></h2>
+        <h2><span class="i18n-en">Our Pillars</span><span class="i18n-rw">Inkingi zacu</span></h2>
       </div>
       <ul class="believe-list">
         {% for belief in beliefs %}
         <li>
           <div class="b-title i18n-en">{{ belief.title_en }}</div><div class="b-title i18n-rw">{{ belief.title_rw }}</div>
-          <p class="i18n-en">{{ belief.description_en }}</p>
-          <p class="i18n-rw">{{ belief.description_rw }}</p>
+
         </li>
         {% endfor %}
       </ul>
     </div>
   </div>
 
-  <div class="section section-night">
-    <div class="wrap">
-      <div class="section-head">
-        <h2><span class="i18n-en">Seven mountains</span><span class="i18n-rw">Imisozi Irindwi</span></h2>
-        <p class="i18n-en">The gospel wasn't given to stay inside a building. It was sent to seven ordinary places.</p>
-        <p class="i18n-rw">Ubutumwa bwiza ntibwahawe kugira ngo bugume mu nzu. Bwoherejwe ahantu hirindwi hasanzwe.</p>
+  <section id="seven-mountains" class="section section-night mandate-section" aria-labelledby="mandate-heading">
+    <svg class="mandate-landscape" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true" focusable="false">
+      <path d="M-160 630 185 170 485 590 770 250 1150 700M75 700 485 110 865 660 1180 180 1560 700" />
+      <path d="m111 270 74-100 72 101 30-27m109-5 89-129 94 137 38-34m480 75 83-108 85 121 35-24" />
+    </svg>
+    <div class="wrap mandate-inner">
+      <div class="section-head mandate-heading">
+        <h2 id="mandate-heading"><span class="i18n-en">Our Mandate — The Seven Mountains</span><span class="i18n-rw">Inshingano zacu — Imisozi irindwi</span></h2>
+        <p class="i18n-en">We were sent to the seven mountains to declare the Gospel.</p>
+        <p class="i18n-rw">Twoherejwe ku misozi irindwi kwamamaza Ubutumwa Bwiza.</p>
       </div>
-      <div class="mountains-row">
+      <div class="mandate-grid">
         {% for m in mountains %}
-        <div class="mountain">
-          <span style="color:var(--dawn)">{% icon m.icon 32 'false' %}</span>
-          <h4><span class="i18n-en">{{ m.name_en }}</span><span class="i18n-rw">{{ m.name_rw }}</span></h4>
-          <p><span class="i18n-en">{{ m.description_en }}</span><span class="i18n-rw">{{ m.description_rw }}</span></p>
-        </div>
+        <article class="mandate-card" aria-labelledby="mountain-{{ forloop.counter }}">
+          <div class="mandate-card-top">
+            <span class="mandate-icon">{% include "about/partials/mountain_icon.html" with number=forloop.counter only %}</span>
+            <span class="mandate-number" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+          </div>
+          <h3 id="mountain-{{ forloop.counter }}"><span class="i18n-en">{{ m.name_en }}</span><span class="i18n-rw">{{ m.name_rw }}</span></h3>
+          {% if m.description_en %}<p class="mandate-description"><span class="i18n-en">{{ m.description_en }}</span><span class="i18n-rw">{{ m.description_rw }}</span></p>{% endif %}
+        </article>
         {% endfor %}
       </div>
     </div>
-  </div>
+  </section>
 </section>
 {% endblock %}

@@ -1,0 +1,72 @@
+﻿YOUTH TIME REVIVAL CONTENT UPDATE REPORT
+30 November 2026
+
+Scope and source
+The pasted user request controls implementation. VISION_MISSION  CHAYIL FOUNDATION.docx supplies ministry content. Its English text was edited for grammar without adding doctrine. Despite an English/Kinyarwanda heading, the document contains no approved Kinyarwanda translation.
+
+Updated pages
+Home, About Us, Articles, Devotions, Podcasts, Videos, Library, FAQ and Contact. Shared footer descriptions, page titles, descriptions, Open Graph descriptions and the web app manifest description were updated. Existing article/devotion/session detail content, schedules and media records remain in place.
+
+Old and new content
+- The English hero heading already matched the requested heading at baseline. Retained exactly: An altar that shapes a generation. Replaced the previous movement description with the exact requested hero description and corrected its outdated Kinyarwanda counterpart.
+- Replaced the small-beginning mission heading with Building hearts. Transforming a generation. Updated Pray, Grow and Go descriptions to the supplied text.
+- Replaced Find your next spark with Equipped for the Kingdom. Updated resource copy for Scripture, discipleship, spiritual growth and revival.
+- Replaced the walk-alone community heading with Be part of a generation revived.
+- Added About Chayil Foundation, the source vision and mission, Prayer/Faith/Holy Spirit pillars, 2020 seed, 2021 encounter, both encounters and the seven-mountain mandate.
+- Seven mountains appear in the source order: Politics, Entertainment, Education, Health, Family, Religion, Business. Only the first four have descriptions; the final three render titles only.
+- Replaced collection-page introductions and the shared footer movement description with messaging aligned to prayer, discipleship and the life of God. Removed claims that all articles were independently written twice.
+
+Implementation and preservation
+No CSS, colors, fonts, illustration assets, animation files, URLs, models, migrations, authentication or database records were edited. Existing section order and components remain. The About introduction and story subheadings use existing design components. The original horizontal mountains scroller remains and all seven entries are reachable.
+
+The existing EN/KN controls were commented out. Restored those controls in the existing desktop and mobile locations. The existing client-side language switch now also updates html lang, translated page titles and descriptions. This project uses paired i18n-en/i18n-rw Django template elements rather than gettext catalogs; that implementation was retained.
+
+Approved About presentation copy is versioned in apps/about/content.py. Historical SiteSettings, timeline, belief and mountain records were retained; the public About view now reads the approved module. Future About copy changes should be reviewed in that module. The old admin-managed records no longer supply that page's presentation copy.
+
+Translation status and leadership review
+All new Kinyarwanda copy is a draft requiring ministry leadership review before production publication. Draft status is recorded in page template comments and the content module, and visibly on About using the existing language-note component.
+Leadership should approve theological terminology and the founder's first-person story in both languages. Family, Religion and Business have no approved descriptions and remain title-only. No organizational relationship between Youth Time Revival and Chayil Foundation was invented; YTR branding remains.
+
+Verification
+- python manage.py check: passed, no issues.
+- python manage.py test --noinput: all 229 tests passed. Includes regression coverage for mountain order, absent unapproved descriptions and preservation of historical database records.
+- git diff --check: passed.
+- Manifest JSON validation: passed.
+- Browser checks: 126 combinations across nine pages, seven viewport widths (320, 375, 390, 768, 1024, 1280, 1440) and English/Kinyarwanda passed. Checked HTTP 200, language controls, html lang, metadata presence, absence of opposite-language text, horizontal overflow, seven reachable mountains and JavaScript errors.
+- Additional browser checks passed: translated About title and description, language persistence after reload, restoration of English metadata, navigation destinations, contact/newsletter form identifiers and CSRF wiring.
+- Existing responsive Playwright subset: four tests passed, three failed. All failures were at /articles/not-in-the-masses/ at mobile widths. That seeded article is absent in the current database (confirmed HTTP 404); its Django DEBUG error page overflows. The nine updated pages passed at those widths. The seeding runner was not invoked because it mutates existing records.
+- The full Playwright/PWA suite was not run. Dynamic content behavior and form submissions were covered by the existing Django suite; the local browser database currently shows empty collection states, so screenshots do not demonstrate populated media playback or published article detail pages.
+- Captured 36 before and 36 after full-page screenshots: all nine requested pages, 390px/1440px, English/Kinyarwanda. Visually reviewed homepage/About comparisons and the remaining pages. Copy wraps within existing components; longer About content increases page height. No CSS changed.
+
+Screenshot location
+C:/Users/User/Documents/ytr/test-results/content-review/before/
+C:/Users/User/Documents/ytr/test-results/content-review/after/
+Names use page-width-language.png, for example home-390-rw.png. Each directory includes results.json. These are ignored QA artifacts, not production assets.
+
+Outdated-content search
+Searched the entire codebase, then active templates/static/app code for previous hero, movement, mission and translation claims. None of the targeted old descriptions remain in active public templates. Old copy remains in the archival ytr.html design prototype and the unexecuted seed_demo_content command. Historical database records and published content were deliberately retained. The obsolete hero assertion in the browser test was updated.
+
+Modified files
+apps/about/tests.py
+apps/about/views.py
+e2e/hero.spec.js
+static/js/site.js
+static/manifest.webmanifest
+templates/about/about.html
+templates/articles/article_list.html
+templates/base.html
+templates/contact/contact.html
+templates/devotions/devotion_list.html
+templates/faq/faq_list.html
+templates/home/home.html
+templates/home/partials/explore.html
+templates/home/partials/hero.html
+templates/home/partials/invitation.html
+templates/home/partials/journey.html
+templates/library/book_list.html
+templates/partials/footer.html
+templates/partials/nav.html
+templates/podcasts/podcast_list.html
+templates/videos/video_list.html
+apps/about/content.py (new)
+docs/content-update-report.txt (new)

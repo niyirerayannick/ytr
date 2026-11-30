@@ -1,14 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Contact — Youth Time Revival{% endblock %}
+{% block title %}Connect for prayer and discipleship — Youth Time Revival{% endblock %}
+{% block title_rw %}Twandikire ku isengesho no gutoza abigishwa — Youth Time Revival{% endblock %}
 
+{% block meta_description %}Connect with us for prayer, discipleship or to share a testimony of the life of God at work.{% endblock %}
+{% block og_description %}Connect with us for prayer, discipleship or to share a testimony of the life of God at work.{% endblock %}
+
+{% comment %}New Kinyarwanda content is a draft requiring ministry leadership review before production publication.{% endcomment %}
+{% block meta_description_rw %}Twandikire kugira ngo dusengane, tugufashe mu rugendo rwo kuba umwigishwa cyangwa utugezeho ubuhamya bw’ibyo ubuzima bw’Imana bukora.{% endblock %}
+{% block og_description_rw %}Twandikire kugira ngo dusengane, tugufashe mu rugendo rwo kuba umwigishwa cyangwa utugezeho ubuhamya bw’ibyo ubuzima bw’Imana bukora.{% endblock %}
 {% block content %}
 <section id="view-contact">
   <div class="section">
     <div class="wrap">
       <div class="section-head">
         <h2><span class="i18n-en">Contact</span><span class="i18n-rw">Twandikire</span></h2>
-        <p class="i18n-en">Have a question, a testimony, or want to host a gathering? Reach out.</p>
-        <p class="i18n-rw">Ufite ikibazo, ubuhamya, cyangwa ushaka gutwara iteraniro? Twandikire.</p>
+        <p class="i18n-en">Connect with us for prayer, discipleship or to share a testimony of the life of God at work.</p>
+        <p class="i18n-rw">Twandikire kugira ngo dusengane, tugufashe mu rugendo rwo kuba umwigishwa cyangwa utugezeho ubuhamya bw’ibyo ubuzima bw’Imana bukora.</p>
       </div>
 
       {% if messages %}

@@ -400,10 +400,10 @@ class MemberDashboardMorningDevotionTests(TestCase):
         self.client.force_login(User.objects.get(username="reader"))
         response = self.client.get(reverse("dashboard:member_home"))
         self.assertNotContains(response, "Dashboard Session")
-        self.assertContains(response, "Every Tuesday &amp; Friday")
+        self.assertContains(response, "Every Tuesday and Friday")
 
     def test_no_archive_still_shows_recurring_schedule(self):
         User.objects.create_user("reader2", "reader2@example.com", "password123", is_active=True)
         self.client.force_login(User.objects.get(username="reader2"))
         response = self.client.get(reverse("dashboard:member_home"))
-        self.assertContains(response, "Every Tuesday &amp; Friday")
+        self.assertContains(response, "Every Tuesday and Friday")

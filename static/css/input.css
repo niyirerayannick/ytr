@@ -1210,6 +1210,12 @@
  .site-nav .brand { flex: none; }
  .nav-tools { order: 2; margin-left: auto; }
  .menu-toggle { order: 3; }
+ @media (min-width: 1081px) {
+   .site-nav .nav-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+   .site-nav .brand { justify-self: start; }
+   .site-nav .nav-links { grid-column: 2; justify-self: center; gap: clamp(12px, 1.25vw, 18px); }
+   .site-nav .nav-tools { grid-column: 3; justify-self: end; margin-left: 0; }
+ }
  .site-nav { background: var(--color-bg); }
  .brand-logo-footer { width: 88px; height: 88px; }
  .auth-logo { width: 112px; height: 112px; margin-bottom: 24px; }
@@ -1424,6 +1430,27 @@
 #devotion-archive { margin: 24px 0 16px; }
 @media (prefers-reduced-motion: reduce) { .md-live-dot, .hero-live-indicator { animation: none !important; } }
 /* Homepage discovery sections */
+.home-prayer { background: #fffaf2; padding-block: clamp(40px, 5vw, 64px); text-align: center; }
+.home-prayer-content { max-width: 800px; margin-inline: auto; }
+.home-prayer h2 { font-size: clamp(2rem, 3.6vw, 3.3rem); line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; }
+.home-prayer-description { color: var(--ink-soft); line-height: 1.8; margin-top: 18px; text-wrap: balance; }
+.home-prayer-recurring { margin-top: 24px; }
+.home-prayer-status { font-size: .84rem; color: var(--ink-soft); line-height: 1.7; text-wrap: balance; }
+.home-prayer-schedule { display: flex; align-items: center; justify-content: center; gap: 16px 32px; flex-wrap: wrap; margin-top: 16px; }
+.home-prayer-schedule p { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; font-size: .94rem; line-height: 1.7; }
+.home-prayer-schedule svg { width: 20px; height: 20px; flex: none; color: var(--color-brand); }
+.home-prayer-timezone { display: block; color: var(--ink-soft); font-size: .78rem; }
+.home-prayer-actions { display: flex; align-items: center; justify-content: center; gap: 16px 26px; flex-wrap: wrap; margin-top: 24px; }
+.home-prayer-archive { margin-top: 18px; font-size: .9rem; }
+.home-mass-countdown { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 20px; font-size: .88rem; font-variant-numeric: tabular-nums; color: var(--color-brand); }
+.home-mass-countdown-label { color: var(--ink-soft); }
+.home-mass-live { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 10px; color: var(--color-brand); font-weight: 600; }
+.home-mass-live[hidden] { display: none; }
+.home-mass-live-note { color: var(--ink-soft); font-weight: 400; font-size: .78rem; }
+@media (max-width: 600px) {
+  .home-prayer-schedule { flex-direction: column; gap: 12px; }
+  .home-prayer-actions .btn { max-width: 100%; white-space: normal; }
+}
 .home-eyebrow { color: var(--color-accent); text-transform: uppercase; font-size: .72rem; font-weight: 700; letter-spacing: .18em; margin-bottom: 16px; }
 .home-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 36px; margin-bottom: 36px; }
 .home-section-heading h2, .home-invitation h2 { font-size: clamp(2rem, 3.6vw, 3.3rem); line-height: 1.12; letter-spacing: -.035em; }
@@ -1458,26 +1485,21 @@
 .home-sound-bars i:nth-child(2n) { height: 65%; }
 .home-sound-bars i:nth-child(3n) { height: 100%; }
 .home-play-art { position: absolute; top: 18px; right: 30px; font-size: 7rem; line-height: 1; opacity: .14; z-index: -1; }
-.home-invitation { background: #fffaf2; }
-.home-invitation-inner { display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 60px; }
-.home-invitation-inner > div:last-child > p:not(.home-eyebrow) { max-width: 520px; color: var(--ink-soft); line-height: 1.8; margin-top: 22px; }
-.home-invitation-orbit { width: min(100%, 330px); aspect-ratio: 1; margin: auto; border: 1px solid #d1b491; border-radius: 50%; position: relative; display: grid; place-items: center; background: radial-gradient(circle, #edd6b5, #fffaf2 68%); }
-.home-invitation-orbit::before, .home-invitation-orbit::after { content: ''; position: absolute; inset: 22px; border: 1px solid #d1b491; border-radius: 50%; transform: rotate(-35deg) scaleX(.62); }
-.home-invitation-orbit::after { transform: rotate(35deg) scaleX(.62); }
-.home-invitation-orbit span { font-size: 3rem; letter-spacing: .18em; font-weight: 700; color: #7a3819; background: #f6e9d6; border-radius: 50%; width: 145px; height: 145px; display: grid; place-items: center; z-index: 1; padding-left: .18em; }
-.home-invitation-actions { display: flex; gap: 26px; flex-wrap: wrap; align-items: center; margin-top: 28px; }
+.home-invitation { background: #fffaf2; padding-block: clamp(40px, 5vw, 64px); }
+.home-invitation-inner { text-align: center; }
+.home-invitation-content { max-width: 750px; margin-inline: auto; }
+.home-invitation-content h2 { text-wrap: balance; }
+.home-invitation-content > p:not(.home-eyebrow) { color: var(--ink-soft); line-height: 1.8; margin-top: 18px; text-wrap: balance; }
+.home-invitation-actions { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; align-items: center; margin-top: 24px; }
 .home-step:focus-visible, .home-resource:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 5px; }
 @media (max-width: 700px) {
   .home-section-heading { display: block; }
   .home-section-heading > p { margin-top: 20px; }
-  .home-journey-grid, .home-resource-grid, .home-invitation-inner { grid-template-columns: 1fr; }
+  .home-journey-grid, .home-resource-grid { grid-template-columns: 1fr; }
   .home-step, .home-step:first-child { padding: 24px 0; border-right: 0; border-bottom: 1px solid #dfcdb9; }
   .home-step-top { margin-bottom: 18px; }
   .home-step p { margin-bottom: 12px; }
   .home-resource-read { grid-row: auto; min-height: 360px; }
   .home-resource { padding: 26px; }
-  .home-invitation-inner { gap: 32px; }
-  .home-invitation-orbit { width: 200px; }
-  .home-invitation-orbit span { width: 100px; height: 100px; font-size: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) { .home-resource, .home-step { transition: none; } .home-resource:hover { transform: none; } }

@@ -1,0 +1,27 @@
+{% load tz i18n %}{% timezone recurring_devotion.event.timezone %}
+<div class="recurring-devotion home-prayer-recurring" data-recurring-devotion="home" data-refresh-after="{{ recurring_devotion.refresh_after_seconds }}" data-refresh-at="{{ recurring_devotion.refresh_at|date:'c' }}" data-countdown-seconds="{{ recurring_devotion.seconds_until_next }}" data-status-url="{% url 'morning_devotions:status' %}?variant=home">
+  <p class="home-prayer-status">
+    {% if recurring_devotion.is_live %}
+      <span class="home-mass-live" data-mass-live-indicator><span class="i18n-en">Devotion is live</span><span class="i18n-rw">Igihe cya Mass Devotion kirageze</span><span class="home-mass-live-note"><span class="i18n-en">Scheduled prayer time</span><span class="i18n-rw">Igihe cy’isengesho cyagenwe</span></span></span>
+    {% elif recurring_devotion.is_starting_soon %}
+      <span class="i18n-en">Starting soon</span><span class="i18n-rw">Biratangira vuba</span>
+    {% elif recurring_devotion.state == "finished" %}
+      <span class="i18n-en">Today's Mass Devotion has ended. Next session</span><span class="i18n-rw">Mass Devotion y’uyu munsi irarangiye. Isengesho rikurikira</span>
+    {% else %}
+      <span class="i18n-en">Next session</span><span class="i18n-rw">Isengesho rikurikira</span>
+    {% endif %}
+    &middot; <span class="i18n-en">{% language "en" %}{{ recurring_devotion.display_start|date:"l, j F Y" }}{% endlanguage %}</span><span class="i18n-rw">{% include "morning_devotions/date_rw.html" with date=recurring_devotion.display_start only %}</span>
+  </p>
+  <div class="home-prayer-schedule">
+    <p>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+      <span><span class="i18n-en">{{ recurring_devotion.event.recurrence_en }}</span><span class="i18n-rw">{{ recurring_devotion.event.recurrence_rw }}</span></span>
+    </p>
+    <p>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>{{ recurring_devotion.display_start|date:"g:i A" }} &ndash; {{ recurring_devotion.display_end|date:"g:i A" }} <span class="home-prayer-timezone">{{ recurring_devotion.timezone_label }}</span></span>
+    </p>
+    <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="12" height="14" rx="2"/><path d="m15 10 6-4v12l-6-4"/></svg><span>{{ recurring_devotion.event.platform }}</span></p>
+  </div>
+  {% if not recurring_devotion.is_live %}{% include "morning_devotions/countdown.html" %}{% endif %}
+</div>{% endtimezone %}

@@ -1,0 +1,17 @@
+<section class="section home-prayer" aria-labelledby="home-prayer-title">
+  <div class="wrap">
+    <div class="home-prayer-content">
+      <p class="home-eyebrow"><span class="i18n-en">AN INVITATION TO PRAYER</span><span class="i18n-rw">UBUTUMIRE BWO GUSENGA</span></p>
+      <h2 id="home-prayer-title"><span class="i18n-en">Begin your day in His presence.</span><span class="i18n-rw">Tangira umunsi wawe uri imbere yayo.</span></h2>
+      <p class="home-prayer-description"><span class="i18n-en">{{ recurring_devotion.event.description_en }}</span><span class="i18n-rw">{{ recurring_devotion.event.description_rw }}</span></p>
+
+      {% include "morning_devotions/recurring_home.html" %}
+
+      <div class="home-prayer-actions">
+        <a class="btn btn-ember" data-mass-devotion-join href="{{ recurring_devotion.event.meeting_url }}" target="_blank" rel="noopener noreferrer"><span class="i18n-en">Join Mass Devotion</span><span class="i18n-rw">Twifatanye muri Mass Devotion</span></a>
+        <a class="btn btn-outline-night" href="{% url 'morning_devotions:calendar' %}" data-calendar-download><span class="i18n-en">Add to Calendar</span><span class="i18n-rw">Bika kuri kalendari</span></a>
+      </div>
+      <a class="btn-text home-prayer-archive" href="{% url 'morning_devotions:list' %}#devotion-archive"><span class="i18n-en">Explore past devotions</span><span class="i18n-rw">Reba amasengesho yabanje</span></a>
+    </div>
+  </div>
+</section>

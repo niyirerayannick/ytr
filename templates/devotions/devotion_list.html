@@ -1,14 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Devotions — Youth Time Revival{% endblock %}
+{% block title %}Devotions for spiritual growth — Youth Time Revival{% endblock %}
+{% block title_rw %}Gusabana n’Imana no gukura mu mwuka — Youth Time Revival{% endblock %}
 
+{% block meta_description %}Grow in prayer and the truth of Scripture as you embrace the life of God each day.{% endblock %}
+{% block og_description %}Grow in prayer and the truth of Scripture as you embrace the life of God each day.{% endblock %}
+
+{% comment %}New Kinyarwanda content is a draft requiring ministry leadership review before production publication.{% endcomment %}
+{% block meta_description_rw %}Kura mu isengesho no mu kuri kw’Ibyanditswe Byera, wakira ubuzima bw’Imana buri munsi.{% endblock %}
+{% block og_description_rw %}Kura mu isengesho no mu kuri kw’Ibyanditswe Byera, wakira ubuzima bw’Imana buri munsi.{% endblock %}
 {% block content %}
 <section id="view-devotions">
   <div class="section">
     <div class="wrap">
       <div class="section-head">
         <h2><span class="i18n-en">Devotions</span><span class="i18n-rw">Ibitekerezo</span></h2>
-        <p class="i18n-en">A short devotion, in the Solid Joys format — one thought a day, worth returning to.</p>
-        <p class="i18n-rw">Igitekerezo gito buri munsi — igitekerezo kimwe ku munsi, gikwiye gusubirwamo.</p>
+        <p class="i18n-en">Grow in prayer and the truth of Scripture as you embrace the life of God each day.</p>
+        <p class="i18n-rw">Kura mu isengesho no mu kuri kw’Ibyanditswe Byera, wakira ubuzima bw’Imana buri munsi.</p>
       </div>
 
       {% if today %}

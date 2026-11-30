@@ -17,6 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.articles.models import Article
+from apps.devotions.models import Devotion
 from apps.core.models import Gathering, SiteSettings
 from apps.morning_devotions.models import MorningDevotionSession
 from . import views
@@ -25,19 +26,45 @@ User = get_user_model()
 
 
 class HomeViewTests(TestCase):
+    def test_home_hides_empty_and_unpublished_todays_devotion(self):
+        for status in (None, Devotion.STATUS_DRAFT, Devotion.STATUS_PENDING, Devotion.STATUS_REJECTED):
+            with self.subTest(status=status):
+                Devotion.objects.all().delete()
+                if status:
+                    Devotion.objects.create(
+                        date=timezone.localdate(), verse_ref="Private devotion",
+                        verse_text_en="Unpublished verse", status=status, is_featured=True,
+                    )
+                response = self.client.get(reverse("core:home"))
+                self.assertNotContains(response, 'class="home-prayer-today"')
+                self.assertNotContains(response, "Unpublished verse")
+                self.assertNotContains(response, "Coming soon")
+                self.assertContains(response, "Begin your day in His presence.")
+
+    def test_mass_invitation_preserves_published_devotions_in_archive(self):
+        devotion = Devotion.objects.create(
+            date=timezone.localdate(), verse_ref="Psalm 5:3",
+            verse_text_en="In the morning I lay my requests before you.",
+            verse_text_rw="Mu gitondo ndagusenga.", status=Devotion.STATUS_PUBLISHED,
+        )
+        response = self.client.get(reverse("core:home"))
+        self.assertNotContains(response, 'class="home-prayer-today"')
+        self.assertContains(response, "Explore past devotions")
+        self.assertContains(self.client.get(reverse("devotions:list")), devotion.verse_text_en)
+
     def test_home_loads(self):
         response = self.client.get(reverse("core:home"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Youth Time Revival")
-        self.assertContains(response, "Morning Devotion")
+        self.assertContains(response, "Mass Devotion")
 
     def test_hero_live_without_archive_uses_guarded_recurring_join(self):
-        with patch('apps.morning_devotions.schedule.timezone.now', return_value=datetime(2026, 10, 20, 5, tzinfo=ZoneInfo('Africa/Kigali'))):
+        with patch('apps.morning_devotions.schedule.timezone.now', return_value=datetime(2026, 10, 20, 5, tzinfo=ZoneInfo('Africa/Maputo'))):
             response = self.client.get(reverse('core:home'))
         hero = response.content.decode().split('<section class="hero hero-spiritual"')[1].split('</section>')[0]
         self.assertIn('LIVE NOW', hero)
         self.assertIn(reverse('morning_devotions:join'), hero)
-        self.assertIn('Join Morning Devotion', hero)
+        self.assertIn('Join Mass Devotion', hero)
         self.assertNotIn('meet.google.com', hero)
 
     def test_hero_does_not_promote_a_draft_session(self):
@@ -47,7 +74,7 @@ class HomeViewTests(TestCase):
             start_datetime=now - timedelta(minutes=5), end_datetime=now + timedelta(minutes=55),
             status=MorningDevotionSession.STATUS_DRAFT,
         )
-        with patch('apps.morning_devotions.schedule.timezone.now', return_value=datetime(2026, 10, 19, 12, tzinfo=ZoneInfo('Africa/Kigali'))):
+        with patch('apps.morning_devotions.schedule.timezone.now', return_value=datetime(2026, 10, 19, 12, tzinfo=ZoneInfo('Africa/Maputo'))):
             response = self.client.get(reverse('core:home'))
         self.assertContains(response, 'View Schedule')
         self.assertNotContains(response, 'Draft prayer')
@@ -70,9 +97,9 @@ class HomeViewTests(TestCase):
             start_datetime=now - timedelta(minutes=5), end_datetime=now + timedelta(minutes=55),
             meet_url='https://meet.google.com/abc-defg-hij', status=MorningDevotionSession.STATUS_PUBLISHED,
         )
-        with patch('apps.morning_devotions.schedule.timezone.now', return_value=datetime(2026, 10, 20, 5, tzinfo=ZoneInfo('Africa/Kigali'))):
+        with patch('apps.morning_devotions.schedule.timezone.now', return_value=datetime(2026, 10, 20, 5, tzinfo=ZoneInfo('Africa/Maputo'))):
             response = self.client.get(reverse('core:home'))
-        self.assertContains(response, 'Join Morning Devotion')
+        self.assertContains(response, 'Join Mass Devotion')
         self.assertNotContains(response, 'https://meet.google.com/abc-defg-hij')
 
     def test_home_outside_window_has_no_join_even_with_live_archive(self):
@@ -82,15 +109,15 @@ class HomeViewTests(TestCase):
             start_datetime=now - timedelta(minutes=5), end_datetime=now + timedelta(minutes=55),
             meet_url='https://meet.google.com/abc-defg-hij', status=MorningDevotionSession.STATUS_PUBLISHED,
         )
-        with patch('apps.morning_devotions.schedule.timezone.now', return_value=datetime(2026, 10, 21, 5, tzinfo=ZoneInfo('Africa/Kigali'))):
+        with patch('apps.morning_devotions.schedule.timezone.now', return_value=datetime(2026, 10, 21, 5, tzinfo=ZoneInfo('Africa/Maputo'))):
             response = self.client.get(reverse('core:home'))
         self.assertContains(response, 'View Schedule')
         self.assertNotContains(response, 'data-devotion-join')
 
     def test_home_without_archive_still_shows_recurring_schedule(self):
         response = self.client.get(reverse('core:home'))
-        self.assertContains(response, 'Every Tuesday &amp; Friday')
-        self.assertContains(response, 'Africa/Kigali')
+        self.assertContains(response, 'Every Tuesday and Friday')
+        self.assertContains(response, 'Africa/Maputo')
 
     def test_home_gathering_renders_in_its_own_section_not_as_morning_devotion(self):
         """A Gathering (fellowship/community event) must never masquerade as
@@ -105,7 +132,7 @@ class HomeViewTests(TestCase):
         self.assertContains(response, "Upcoming Gathering")
         self.assertContains(response, "Friday Fellowship Night")
         # The recurring schedule is independent of community gatherings.
-        self.assertContains(response, "Every Tuesday &amp; Friday")
+        self.assertContains(response, "Every Tuesday and Friday")
 
     def test_home_with_no_gathering_omits_the_gathering_section(self):
         response = self.client.get(reverse("core:home"))

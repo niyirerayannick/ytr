@@ -348,9 +348,9 @@ class MorningDevotionOverviewTests(TestCase):
         self.assertContains(response, "Yesterday&#x27;s Session")
 
     def test_recurring_schedule_shows_guarded_join_without_archive(self):
-        with patch('apps.morning_devotions.schedule.timezone.now', return_value=datetime(2026, 10, 20, 5, tzinfo=ZoneInfo('Africa/Kigali'))):
+        with patch('apps.morning_devotions.schedule.timezone.now', return_value=datetime(2026, 10, 20, 5, tzinfo=ZoneInfo('Africa/Maputo'))):
             response = self.client.get(reverse('dashboard:admin'))
-        self.assertContains(response, 'Join Morning Devotion')
+        self.assertContains(response, 'Join Mass Devotion')
         self.assertContains(response, reverse('morning_devotions:join'))
         self.assertNotContains(response, 'meet.google.com')
 
