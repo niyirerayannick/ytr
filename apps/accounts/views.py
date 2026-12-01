@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
 from django.contrib.auth.views import LoginView
@@ -13,7 +14,7 @@ from django.views.decorators.http import require_GET
 
 from apps.core.rate_limit import is_rate_limited
 
-from .forms import EmailAuthenticationForm, RegistrationForm
+from .forms import EmailAuthenticationForm, ProfileForm, RegistrationForm
 
 User = get_user_model()
 
@@ -97,6 +98,20 @@ def register(request):
         form = RegistrationForm()
 
     return render(request, "accounts/register.html", {"form": form})
+
+
+@login_required
+def profile(request):
+    profile_record = request.user.profile
+    if request.method == "POST":
+        form = ProfileForm(request.POST, instance=profile_record)
+        if form.is_valid():
+            form.save()
+            messages.success(request, _("Your profile has been updated."))
+            return redirect("accounts:profile")
+    else:
+        form = ProfileForm(instance=profile_record)
+    return render(request, "accounts/profile.html", {"form": form, "profile": profile_record})
 
 
 @require_GET

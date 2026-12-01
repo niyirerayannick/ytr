@@ -37,6 +37,37 @@
     --line: var(--color-border);
     --line-night: rgba(254,254,254,0.2);
   }
+  .dash-global-search { display: flex; align-items: center; gap: 6px; }
+  .dash-global-search input {
+    @apply border border-line bg-paper-2 text-ink;
+    min-height: 40px; width: min(22vw, 260px); padding: 8px 10px; border-radius: 6px;
+  }
+  .dash-global-search button {
+    @apply border-0 bg-ember text-white cursor-pointer font-semibold;
+    min-height: 40px; padding: 8px 12px; border-radius: 6px;
+  }
+  .dash-global-search button:hover { @apply bg-ember-dim; }
+  .dash-notification-menu > summary { list-style: none; }
+  .dash-notification-menu > summary::-webkit-details-marker { display: none; }
+  .dash-notification-empty { @apply text-ink-soft; margin: 0; padding: 12px; font-size: 0.88rem; }
+  .profile-card h2 { @apply font-serif font-semibold; font-size: 1.25rem; margin-bottom: 16px; }
+  .profile-email { @apply flex flex-col gap-1 border-b border-line; margin: 0 0 20px; padding: 0 0 16px; }
+  .profile-email span { @apply text-ink-soft; font-size: 0.78rem; }
+  .profile-email strong { overflow-wrap: anywhere; font-weight: 600; }
+  .profile-form { display: grid; gap: 18px; max-width: 560px; }
+  .profile-form-field { display: grid; gap: 7px; }
+  .profile-form-field label { @apply font-semibold; font-size: 0.88rem; }
+  .profile-form-field input, .profile-form-field select {
+    @apply w-full border border-line bg-paper text-ink;
+    min-height: 46px; padding: 10px 12px; border-radius: 4px; font: inherit;
+  }
+  .profile-form-field input:focus, .profile-form-field select:focus, .dash-global-search input:focus, .dash-sidebar-search input:focus {
+    outline: 2px solid theme("colors.ember"); outline-offset: 2px;
+  }
+  .profile-help, .profile-error { margin: 0; font-size: 0.84rem; }
+  .profile-help { @apply text-ink-soft; }
+  .profile-error { color: theme("colors.ember-dim"); }
+  .portal-page-heading .dash-lede { margin-bottom: 20px; }
   html {
     scroll-behavior: smooth;
   }
@@ -604,7 +635,7 @@
   /* ============ DASHBOARD ============ */
   .dash-body { overflow-x: hidden; }
   .dash-mobile-bar {
-    @apply sticky top-0 z-[60] grid items-center bg-night text-cream-ink;
+    @apply sticky top-0 z-[80] grid items-center bg-night text-cream-ink;
     grid-template-columns: 44px minmax(0, 1fr) auto;
     min-height: 60px; padding: 8px 16px; gap: 10px;
   }
@@ -656,6 +687,7 @@
     transform: translateX(-100%); transition: transform .2s ease;
   }
   .dash-sidebar.is-open { transform: translateX(0); }
+  .dash-drawer-open .dash-sidebar { top: 60px; height: calc(100dvh - 60px); min-height: calc(100dvh - 60px); }
   .dash-backdrop { @apply fixed inset-0 z-[65] opacity-0 pointer-events-none; background: rgba(74, 26, 5, .62); transition: opacity .2s ease; }
   .dash-backdrop.is-open { @apply opacity-100 pointer-events-auto; }
   .dash-drawer-open { overflow: hidden; }
@@ -673,6 +705,18 @@
     color: rgba(246, 239, 224, 0.4); font-size: 0.72rem; letter-spacing: 0.05em;
     padding: 18px 24px 6px;
   }
+  .dash-sidebar-search { display: grid; gap: 8px; padding: 14px 24px; }
+  .dash-sidebar-search label { color: rgba(246, 239, 224, 0.72); font-size: 0.78rem; }
+  .dash-sidebar-search input {
+    @apply w-full border bg-transparent text-cream-ink;
+    min-height: 42px; border-color: theme("colors.line-night"); padding: 8px 10px;
+  }
+  .dash-sidebar-search input::placeholder { color: rgba(246, 239, 224, 0.48); }
+  .dash-sidebar-search button {
+    @apply border-0 bg-ember text-white cursor-pointer font-semibold;
+    min-height: 42px; padding: 8px 12px;
+  }
+  .dash-sidebar-search button:hover { @apply bg-ember-dim; }
   .dash-content { @apply flex-1; min-width: 0; width: 100%; padding: 28px 20px; max-width: 960px; }
   .dash-content h1 { font-size: 1.7rem; margin-bottom: 6px; }
   .dash-lede { @apply text-ink-soft; font-size: 0.98rem; margin-bottom: 28px; }
@@ -790,6 +834,7 @@
   @media (max-width: 768px) {
     .ytr-member-grid, .ytr-resource-grid { grid-template-columns: 1fr; }
     .ytr-list-item { align-items: flex-start; }
+    .dash-global-search { display: none; }
   }
 
   /* ============ ADMIN COMMAND CENTER ============ */

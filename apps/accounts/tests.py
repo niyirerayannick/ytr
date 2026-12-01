@@ -4,7 +4,7 @@ from django.core import mail
 from django.http import HttpResponse
 from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
-from django.contrib.auth.models import AnonymousUser
+from django.contrib.auth.models import AnonymousUser, Group
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
@@ -155,6 +155,62 @@ class AuthenticationTests(TestCase):
         self.assertContains(response, "Continue with Google")
         self.assertContains(response, "Google sign-in is not configured yet")
         self.assertContains(response, "disabled")
+
+    def test_new_email_account_receives_only_ordinary_user_portal_group(self):
+        response = self.client.post(reverse("accounts:register"), {
+            "username": "groupedperson",
+            "full_name": "Grouped Person",
+            "email": "grouped@example.com",
+            "preferred_language": "en",
+            "password1": "a-strong-password-123",
+            "password2": "a-strong-password-123",
+            "privacy_accepted": "on",
+        })
+        self.assertEqual(response.status_code, 302)
+        user = User.objects.get(username="groupedperson")
+        self.assertEqual(list(user.groups.values_list("name", flat=True)), ["User"])
+
+    def test_profile_update_only_changes_the_signed_in_users_editable_fields(self):
+        other_user = User.objects.create_user(
+            username="other",
+            email="other@example.com",
+            password="a-strong-password-123",
+        )
+        self.client.force_login(self.user)
+        response = self.client.post(reverse("accounts:profile"), {
+            "full_name": "Changed Name",
+            "phone_number": "+250788123456",
+            "preferred_language": "rw",
+            "role": Profile.ROLE_ADMIN,
+            "user_id": other_user.pk,
+        })
+        self.assertRedirects(response, reverse("accounts:profile"))
+        self.user.profile.refresh_from_db()
+        other_user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.full_name, "Changed Name")
+        self.assertEqual(self.user.profile.phone_number, "+250788123456")
+        self.assertEqual(self.user.profile.preferred_language, "rw")
+        self.assertEqual(self.user.profile.role, Profile.ROLE_MEMBER)
+        self.assertEqual(other_user.profile.full_name, "")
+        self.assertEqual(self.user.email, "existing@example.com")
+
+    def test_profile_page_requires_authentication(self):
+        response = self.client.get(reverse("accounts:profile"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("accounts:login"), response.url)
+
+    def test_profile_update_requires_csrf_token(self):
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.user)
+        self.assertEqual(csrf_client.get(reverse("accounts:profile")).status_code, 200)
+
+        response = csrf_client.post(reverse("accounts:profile"), {
+            "full_name": "Changed Name",
+            "phone_number": "",
+            "preferred_language": "en",
+        })
+
+        self.assertEqual(response.status_code, 403)
 
     def test_remember_me_controls_browser_close_session(self):
         self.client.post(
@@ -335,6 +391,7 @@ class GoogleAuthenticationAdapterTests(TestCase):
         self.assertTrue(user.is_active)
         self.assertFalse(user.is_staff)
         self.assertFalse(user.is_superuser)
+        self.assertEqual(list(user.groups.values_list("name", flat=True)), ["User"])
         self.assertFalse(user.has_usable_password())
         self.assertEqual(user.profile.role, Profile.ROLE_MEMBER)
         self.assertEqual(user.profile.full_name, "Google Member")

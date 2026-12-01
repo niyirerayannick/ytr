@@ -59,6 +59,20 @@ The member dashboard now presents:
 - saved resources and RSVP summary
 - testimony and prayer request entry points
 
+## Portal roles and profile settings
+
+The project retains one Django `User` model and the existing `Profile` relation. The additive `accounts.0004_portal_role_groups` migration creates these Django Groups and maps existing profile roles without changing user records:
+
+- `User` — My Spiritual Journey
+- `Author` and `Editor` — YTR Studio
+- `Administrator` and `Super Administrator` — YTR Management
+
+All existing accounts receive the `User` group. Existing author/admin profiles also receive their corresponding group; existing superusers receive both administrator groups. New email and Google registrations receive only the ordinary `User` group. Group membership controls portal access; the administrator groups do not set `is_staff` or `is_superuser`. Django Admin remains restricted by Django's native staff/superuser checks.
+
+The portal switcher only shows portals granted to the signed-in account. YTR Studio continues to use the existing author routes and ownership filters; Editor membership does not expose administration or editorial-review actions. The account profile form changes only the signed-in user's name, phone number, and language preference. Email and role/group membership are not editable there.
+
+Deployments must run `python manage.py migrate` to create the Groups and assign existing accounts. Role-group assignments can be managed by authorized staff through Django Admin's user/group interfaces. Keep the existing `KINYARWANDA_ENABLED=False` setting unchanged; new portal and profile interface strings use Django translation markers.
+
 ## Security notes
 
 - the registration form contains a honeypot field to reject bot submissions
@@ -91,7 +105,7 @@ New Google registrations require a verified Google email and explicit completion
 
 ## Deployment and configuration
 
-The project now installs Django Sites and django-allauth's account and social-account apps. No custom user-model or accounts-model migration is introduced, but deployments must run `python manage.py migrate` to apply the new Sites/allauth migrations. The production container already runs migrations at startup; review the migration plan and take the normal database backup before deployment.
+The project uses Django's built-in user model; no custom user-model schema migration is required. Deployments must run `python manage.py migrate` to apply the additive `accounts.0004_portal_role_groups` membership migration and any pending Sites/allauth migrations. The production container already runs migrations at startup; review the migration plan and take the normal database backup before deployment.
 
 Set `PRIVACY_POLICY_URL` and `TERMS_OF_USE_URL` to approved policy documents. The authentication pages intentionally omit each link when its URL is unset. The public homepage is not treated as a policy document, so the current production root URL should not be configured as the Privacy Policy until it points to the approved text.
 

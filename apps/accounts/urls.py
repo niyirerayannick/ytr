@@ -9,6 +9,7 @@ app_name = "accounts"
 
 urlpatterns = [
     path("register/", views.register, name="register"),
+    path("profile/", views.profile, name="profile"),
     path(
         "signup/",
         RedirectView.as_view(pattern_name="accounts:register", permanent=False),

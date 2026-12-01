@@ -138,3 +138,22 @@ class RegistrationForm(UserCreationForm):
             profile.privacy_policy_version = "2026-09-01"
             profile.save()
         return user
+
+
+class ProfileForm(forms.ModelForm):
+    preferred_language = forms.ChoiceField(
+        choices=[
+            (Profile.LANGUAGE_EN, _("English")),
+            (Profile.LANGUAGE_RW, _("Kinyarwanda")),
+        ],
+        label=_("Preferred language"),
+    )
+
+    class Meta:
+        model = Profile
+        fields = ["full_name", "phone_number", "preferred_language"]
+        labels = {
+            "full_name": _("Full name"),
+            "phone_number": _("Phone number"),
+            "preferred_language": _("Preferred language"),
+        }

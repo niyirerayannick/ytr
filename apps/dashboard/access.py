@@ -13,14 +13,15 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 
+from apps.accounts.roles import has_portal_role
+
 
 def role_required(*roles):
     def decorator(view_func):
         @login_required
         @wraps(view_func)
         def wrapped(request, *args, **kwargs):
-            profile = getattr(request.user, "profile", None)
-            if not profile or profile.role not in roles:
+            if not any(has_portal_role(request.user, role) for role in roles):
                 raise PermissionDenied("You do not have access to this page.")
             return view_func(request, *args, **kwargs)
 
@@ -35,7 +36,6 @@ class RoleRequiredMixin(LoginRequiredMixin):
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
             return self.handle_no_permission()
-        profile = getattr(request.user, "profile", None)
-        if not profile or profile.role not in self.allowed_roles:
+        if not any(has_portal_role(request.user, role) for role in self.allowed_roles):
             raise PermissionDenied("You do not have access to this page.")
         return super().dispatch(request, *args, **kwargs)

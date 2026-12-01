@@ -1,4 +1,5 @@
 from apps.accounts.models import Profile
+from apps.accounts.roles import available_portals, has_portal_role
 
 from . import services
 
@@ -13,8 +14,7 @@ def admin_notifications(request):
     """
     if not (getattr(request, "resolver_match", None) and request.resolver_match.namespace == "dashboard"):
         return {}
-    profile = getattr(request.user, "profile", None)
-    if not profile or profile.role != Profile.ROLE_ADMIN:
+    if not has_portal_role(request.user, Profile.ROLE_ADMIN):
         return {}
     items = services.needs_attention()
     return {
@@ -22,3 +22,15 @@ def admin_notifications(request):
         "admin_notifications_count": sum(item["count"] for item in items),
         "quick_create_actions": services.quick_create_actions(),
     }
+
+
+def portal_navigation(request):
+    match = getattr(request, "resolver_match", None)
+    user = getattr(request, "user", None)
+    if (
+        not getattr(user, "is_authenticated", False)
+        or not match
+        or match.namespace not in {"accounts", "dashboard"}
+    ):
+        return {}
+    return {"portal_links": available_portals(user)}

@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import Http404, JsonResponse
@@ -11,6 +12,13 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from apps.accounts.models import Bookmark, PrayerRequest, Profile, RSVP, Testimony
+from apps.accounts.roles import (
+    ADMINISTRATOR_GROUP,
+    SUPER_ADMINISTRATOR_GROUP,
+    available_portals,
+    has_portal_role,
+    sync_profile_role_groups,
+)
 from apps.articles.models import Article
 from apps.core.i18n import bilingual_field, viewer_language
 from apps.core.models import Gathering
@@ -48,9 +56,10 @@ def _safe_next_url(request, fallback):
 # --------------------------------------------------------------------------- home
 @login_required
 def dashboard_home(request):
-    profile = getattr(request.user, "profile", None)
-    role = profile.role if profile else Profile.ROLE_MEMBER
-    return redirect(f"dashboard:{role}")
+    portals = available_portals(request.user)
+    if not portals:
+        raise PermissionDenied("No portal has been assigned to this account.")
+    return redirect(portals[0]["url"])
 
 
 # ------------------------------------------------------------------------- admin
@@ -172,7 +181,9 @@ def reject_signup(request, user_id):
 def user_management(request):
     users = (
         User.objects.filter(is_active=True, profile__role__in=[Profile.ROLE_MEMBER, Profile.ROLE_AUTHOR])
+        .exclude(groups__name__in=[ADMINISTRATOR_GROUP, SUPER_ADMINISTRATOR_GROUP])
         .select_related("profile")
+        .distinct()
         .order_by("username")
     )
     return render(request, "dashboard/admin/user_management.html", {"users": users, "role_form": UserRoleForm()})
@@ -183,9 +194,15 @@ def update_user_role(request, user_id):
     if request.method == "POST":
         user = get_object_or_404(User, pk=user_id, is_active=True)
         form = UserRoleForm(request.POST)
-        if form.is_valid() and hasattr(user, "profile") and user.profile.role != Profile.ROLE_ADMIN:
+        if (
+            form.is_valid()
+            and hasattr(user, "profile")
+            and not has_portal_role(user, Profile.ROLE_ADMIN)
+        ):
+            previous_role = user.profile.role
             user.profile.role = form.cleaned_data["role"]
             user.profile.save()
+            sync_profile_role_groups(user, previous_role, user.profile.role)
             messages.success(request, f"{user.username} is now {form.cleaned_data['role']}.")
     return redirect("dashboard:user_management")
 

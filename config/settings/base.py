@@ -74,6 +74,7 @@ TEMPLATES = [
                 "apps.core.context_processors.site_settings",
                 "apps.morning_devotions.schedule.recurring_devotion",
                 "apps.dashboard.context_processors.admin_notifications",
+                "apps.dashboard.context_processors.portal_navigation",
                 "apps.accounts.context_processors.google_oauth",
             ],
         },

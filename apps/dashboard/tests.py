@@ -3,11 +3,13 @@ from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Bookmark, PrayerRequest, Profile, RSVP, Testimony
+from apps.accounts.roles import ADMINISTRATOR_GROUP, AUTHOR_GROUP
 from apps.articles.models import Article
 from apps.core.models import Gathering
 from apps.devotions.models import Devotion
@@ -25,6 +27,12 @@ def make_user(username, role, is_active=True):
     user = User.objects.create_user(username, f"{username}@example.com", "password123", is_active=is_active)
     user.profile.role = role
     user.profile.save()
+    group_name = {
+        Profile.ROLE_ADMIN: ADMINISTRATOR_GROUP,
+        Profile.ROLE_AUTHOR: AUTHOR_GROUP,
+    }.get(role)
+    if group_name:
+        user.groups.add(Group.objects.get(name=group_name))
     return user
 
 
@@ -44,6 +52,12 @@ class RoleGatingTests(TestCase):
         response = self.client.get(reverse("dashboard:admin"))
         self.assertEqual(response.status_code, 403)
 
+    def test_legacy_admin_profile_without_admin_group_does_not_authorize_portal(self):
+        self.admin.groups.remove(Group.objects.get(name=ADMINISTRATOR_GROUP))
+        self.client.force_login(self.admin)
+
+        self.assertEqual(self.client.get(reverse("dashboard:admin")).status_code, 403)
+
     def test_member_gets_403_on_author_dashboard(self):
         self.client.force_login(self.member)
         response = self.client.get(reverse("dashboard:author"))
@@ -58,6 +72,65 @@ class RoleGatingTests(TestCase):
         self.client.force_login(self.author)
         response = self.client.get(reverse("dashboard:home"))
         self.assertRedirects(response, reverse("dashboard:author"))
+
+    def test_author_group_grants_studio_access_without_changing_profile_role(self):
+        self.member.groups.add(Group.objects.get(name="Author"))
+        self.client.force_login(self.member)
+
+        response = self.client.get(reverse("dashboard:author"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.member.profile.role, Profile.ROLE_MEMBER)
+        self.assertEqual(self.client.get(reverse("dashboard:admin")).status_code, 403)
+
+    def test_editor_group_grants_only_the_existing_author_workspace(self):
+        self.member.groups.add(Group.objects.get(name="Editor"))
+        self.client.force_login(self.member)
+
+        self.assertEqual(self.client.get(reverse("dashboard:author")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("dashboard:admin")).status_code, 403)
+
+    def test_multirole_user_can_switch_portals_and_has_a_safe_default(self):
+        self.member.groups.add(Group.objects.get(name="Author"))
+        self.client.force_login(self.member)
+
+        response = self.client.get(reverse("dashboard:home"))
+
+        self.assertRedirects(response, reverse("dashboard:author"))
+        studio = self.client.get(reverse("dashboard:author"))
+        self.assertContains(studio, reverse("dashboard:member"))
+        self.assertContains(studio, "My Spiritual Journey")
+
+    def test_super_administrator_group_does_not_grant_django_superuser_flags(self):
+        self.member.groups.add(Group.objects.get(name="Super Administrator"))
+        self.client.force_login(self.member)
+
+        self.assertEqual(self.client.get(reverse("dashboard:admin")).status_code, 200)
+        self.assertEqual(self.client.get("/admin/").status_code, 302)
+        self.member.refresh_from_db()
+        self.assertFalse(self.member.is_staff)
+        self.assertFalse(self.member.is_superuser)
+
+    def test_profile_role_change_revokes_its_legacy_author_group(self):
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            reverse("dashboard:update_user_role", args=[self.author.pk]),
+            {"role": Profile.ROLE_MEMBER},
+        )
+
+        self.assertRedirects(response, reverse("dashboard:user_management"))
+        self.author.refresh_from_db()
+        self.assertFalse(self.author.groups.filter(name=AUTHOR_GROUP).exists())
+        self.client.force_login(self.author)
+        self.assertEqual(self.client.get(reverse("dashboard:author")).status_code, 403)
+
+    def test_admin_group_members_are_not_listed_as_regular_user_roles(self):
+        self.member.groups.add(Group.objects.get(name=ADMINISTRATOR_GROUP))
+        self.client.force_login(self.admin)
+
+        response = self.client.get(reverse("dashboard:user_management"))
+
+        self.assertNotContains(response, self.member.username)
 
 
 class SignupApprovalTests(TestCase):

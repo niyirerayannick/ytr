@@ -1,0 +1,40 @@
+{% extends "dashboard/_shell.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Profile and preferences" %}{% endblock %}
+{% block portal_page_title %}{% trans "Profile and preferences" %}{% endblock %}
+
+{% block sidebar %}
+<a class="dash-sidebar-brand" href="{% url 'dashboard:home' %}">
+  <img class="brand-logo" src="{% static 'branding/ytr-logo-small.png' %}" width="256" height="256" alt="">
+  <span>Youth Time Revival</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<header class="portal-page-heading">
+  <p class="dash-topbar-crumb">{% trans "Your account" %}</p>
+  <h1>{% trans "Profile and preferences" %}</h1>
+  <p class="dash-lede">{% trans "Keep your contact details and language preference up to date." %}</p>
+</header>
+
+<section class="dash-card profile-card" aria-labelledby="profile-details-heading">
+  <h2 id="profile-details-heading">{% trans "Personal details" %}</h2>
+  <p class="profile-email"><span>{% trans "Email address" %}</span><strong>{{ request.user.email }}</strong></p>
+  <form method="post" class="profile-form">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="profile-form-field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<p class="profile-help">{{ field.help_text }}</p>{% endif %}
+      {% for error in field.errors %}<p class="profile-error" role="alert">{{ error }}</p>{% endfor %}
+    </div>
+    {% endfor %}
+    {% if form.non_field_errors %}
+    <div class="profile-error" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <button class="btn-sm btn-sm-ember" type="submit">{% trans "Save changes" %}</button>
+  </form>
+</section>
+{% endblock %}

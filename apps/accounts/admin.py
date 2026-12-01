@@ -8,6 +8,7 @@ from .models import Bookmark, PrayerRequest, Profile, RSVP, Testimony
 class ProfileInline(admin.StackedInline):
     model = Profile
     can_delete = False
+    readonly_fields = ("role",)
 
 
 class CustomUserAdmin(UserAdmin):
