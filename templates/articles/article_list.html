@@ -1,31 +1,39 @@
 {% extends "base.html" %}
-{% block title %}Articles for discipleship — Youth Time Revival{% endblock %}
-{% block title_rw %}Inyandiko zo gutoza abigishwa — Youth Time Revival{% endblock %}
-
-{% block meta_description %}Teaching rooted in Scripture to nurture disciples and equip a generation for the Kingdom agenda.{% endblock %}
-{% block og_description %}Teaching rooted in Scripture to nurture disciples and equip a generation for the Kingdom agenda.{% endblock %}
-
-{% comment %}New Kinyarwanda content is a draft requiring ministry leadership review before production publication.{% endcomment %}
-{% block meta_description_rw %}Inyigisho zishingiye ku Byanditswe Byera zo kurera abigishwa no gutegurira igisekuru umugambi w’Ubwami bw’Imana.{% endblock %}
-{% block og_description_rw %}Inyigisho zishingiye ku Byanditswe Byera zo kurera abigishwa no gutegurira igisekuru umugambi w’Ubwami bw’Imana.{% endblock %}
+{% block title %}The YTR Journal — Articles — Youth Time Revival{% endblock %}
+{% block title_rw %}Inyandiko za YTR — Youth Time Revival{% endblock %}
+{% block meta_description %}Teachings, reflections and insights for a generation pursuing the life of God.{% endblock %}
+{% block og_description %}Grounded in the Truth. Teachings, reflections and insights from the YTR Journal.{% endblock %}
+{% block meta_description_rw %}Inyigisho, inyandiko n’ubushishozi bifasha igisekuru gushaka ubuzima bw’Imana.{% endblock %}
+{% block og_description_rw %}Gushinga imizi mu kuri. Inyigisho n’inyandiko za YTR.{% endblock %}
+{% block extra_head %}{% include "articles/partials/assets.html" %}{% endblock %}
 {% block content %}
-<section id="view-articles">
-  <div class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <h2><span class="i18n-en">Articles</span><span class="i18n-rw">Ibyanditswe</span></h2>
-        <p class="i18n-en">Teaching rooted in Scripture to nurture disciples and equip a generation for the Kingdom agenda.</p>
-        <p class="i18n-rw">Inyigisho zishingiye ku Byanditswe Byera zo kurera abigishwa no gutegurira igisekuru umugambi w’Ubwami bw’Imana.</p>
-      </div>
-      <div class="article-grid article-grid--wide">
-        {% for article in articles %}
-          {% include "partials/article_card.html" %}
-        {% empty %}
-          <p class="i18n-en" style="padding:22px">No articles yet — check back soon.</p>
-          <p class="i18n-rw" style="padding:22px">Nta byanditswe biraboneka — garuka vuba.</p>
-        {% endfor %}
-      </div>
+<section class="journal-list" id="view-articles" aria-labelledby="journal-title">
+  <div class="wrap">
+    <header class="journal-intro">
+      <p class="journal-eyebrow"><span class="i18n-en">THE YTR JOURNAL</span><span class="i18n-rw">INYANDIKO ZA YTR</span></p>
+      <h1 id="journal-title"><span class="i18n-en">Grounded in the Truth.</span><span class="i18n-rw">Gushinga imizi mu kuri.</span></h1>
+      <p><span class="i18n-en">Teachings, reflections and insights for a generation pursuing the life of God.</span><span class="i18n-rw">Inyigisho, inyandiko n’ubushishozi bifasha igisekuru gushaka ubuzima bw’Imana.</span></p>
+    </header>
+    <div class="journal-toolbar">
+      {% include "articles/partials/categories.html" %}
+      <form class="journal-search" method="get" action="{% url 'articles:list' %}" role="search">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+        <label class="journal-sr-only" for="journal-query"><span class="i18n-en">Search articles</span><span class="i18n-rw">Shakisha inyandiko</span></label>
+        <input id="journal-query" name="q" type="search" value="{{ query }}" maxlength="200" placeholder="Search articles" data-placeholder-en="Search articles" data-placeholder-rw="Shakisha inyandiko" autocomplete="off">
+        <button type="submit" aria-label="Search articles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+      </form>
     </div>
+    {% if query %}<p class="journal-results"><span class="i18n-en">{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }} for</span><span class="i18n-rw">Inyandiko {{ page_obj.paginator.count }} zabonetse kuri</span> “{{ query }}” <a href="{{ clear_search_url }}"><span class="i18n-en">Clear search</span><span class="i18n-rw">Siba ibyo washakishije</span></a></p>{% endif %}
+    {% if featured_article %}{% include "articles/partials/featured.html" with article=featured_article %}{% endif %}
+    {% if articles %}
+    <section class="journal-stories" aria-labelledby="journal-stories-title">
+      <h2 id="journal-stories-title" class="journal-sr-only"><span class="i18n-en">Latest articles</span><span class="i18n-rw">Inyandiko ziheruka</span></h2>
+      <div class="journal-grid">{% for article in articles %}{% include "articles/partials/card.html" %}{% endfor %}</div>
+    </section>
+    {% elif not featured_article %}
+    <div class="journal-empty"><h2><span class="i18n-en">{% if query %}No matching articles.{% else %}A space for the Word.{% endif %}</span><span class="i18n-rw">{% if query %}Nta nyandiko zihuye n’ibyo washakishije.{% else %}Umwanya w’Ijambo.{% endif %}</span></h2><p><span class="i18n-en">{% if query %}Try another word or browse all articles.{% else %}New teachings and reflections will appear here when published.{% endif %}</span><span class="i18n-rw">{% if query %}Gerageza irindi jambo cyangwa urebe inyandiko zose.{% else %}Inyigisho n’inyandiko nshya bizagaragara hano nibimara gutangazwa.{% endif %}</span></p></div>
+    {% endif %}
+    {% include "articles/partials/pagination.html" %}
   </div>
 </section>
 {% endblock %}

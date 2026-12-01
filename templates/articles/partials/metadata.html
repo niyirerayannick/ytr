@@ -1,0 +1,6 @@
+{% with reading_en=article.reading_minutes_en reading_rw=article.reading_minutes_rw %}<div class="journal-meta">
+  {% if show_author and article.author %}<span class="journal-byline">{{ article.author.name }}</span>{% endif %}
+  {% if article.published_at %}<time datetime="{{ article.published_at|date:'c' }}"><span class="i18n-en">{{ article.published_at|date:"M j, Y" }}</span><span class="i18n-rw">{{ article.published_at|date:"j/m/Y" }}</span></time>{% endif %}
+  {% if reading_en %}<span class="i18n-en">{{ reading_en }} min read</span>{% endif %}
+  {% if reading_rw %}<span class="i18n-rw">{{ reading_rw }} min yo gusoma</span>{% endif %}
+</div>{% endwith %}

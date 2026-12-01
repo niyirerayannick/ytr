@@ -1432,7 +1432,13 @@
 /* Homepage discovery sections */
 .home-prayer { background: #fffaf2; padding-block: clamp(40px, 5vw, 64px); text-align: center; }
 .home-prayer-content { max-width: 800px; margin-inline: auto; }
-.home-prayer h2 { font-size: clamp(2rem, 3.6vw, 3.3rem); line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; }
+.home-prayer #home-prayer-title { font-size: 32px; line-height: 1.2; letter-spacing: -.035em; text-wrap: balance; }
+@media (max-width: 1100px) {
+  .home-prayer #home-prayer-title { font-size: 28px; }
+}
+@media (max-width: 600px) {
+  .home-prayer #home-prayer-title { font-size: 24px; }
+}
 .home-prayer-description { color: var(--ink-soft); line-height: 1.8; margin-top: 18px; text-wrap: balance; }
 .home-prayer-recurring { margin-top: 24px; }
 .home-prayer-status { font-size: .84rem; color: var(--ink-soft); line-height: 1.7; text-wrap: balance; }
@@ -1453,7 +1459,14 @@
 }
 .home-eyebrow { color: var(--color-accent); text-transform: uppercase; font-size: .72rem; font-weight: 700; letter-spacing: .18em; margin-bottom: 16px; }
 .home-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 36px; margin-bottom: 36px; }
-.home-section-heading h2, .home-invitation h2 { font-size: clamp(2rem, 3.6vw, 3.3rem); line-height: 1.12; letter-spacing: -.035em; }
+.home-section-heading h2 { font-size: clamp(2rem, 3.6vw, 3.3rem); line-height: 1.12; letter-spacing: -.035em; }
+.home-invitation #invitation-title { font-size: 32px; line-height: 1.2; letter-spacing: -.035em; }
+@media (max-width: 1100px) {
+  .home-invitation #invitation-title { font-size: 28px; }
+}
+@media (max-width: 600px) {
+  .home-invitation #invitation-title { font-size: 24px; }
+}
 .home-section-heading > p { max-width: 380px; color: var(--ink-soft); line-height: 1.8; }
 .home-journey { background: #fffaf2; }
 .home-journey-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #dfcdb9; }

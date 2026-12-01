@@ -85,7 +85,7 @@ def home(request):
         "devotion": _todays_devotion(),
         "gathering": gathering,
         "is_rsvped": is_rsvped,
-        "articles": Article.objects.filter(status=Article.STATUS_PUBLISHED).order_by("-is_featured", "-published_at")[:10],
+        "articles": Article.objects.filter(status=Article.STATUS_PUBLISHED).select_related("author", "category").order_by("-published_at", "-pk")[:3],
     }
     return render(request, "home/home.html", context)
 

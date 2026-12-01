@@ -1,0 +1,11 @@
+<article class="journal-card">
+  <a class="journal-card-link" href="{{ article.get_absolute_url }}">
+    {% include "articles/partials/image.html" %}
+    <div class="journal-card-copy">
+      {% include "articles/partials/category.html" %}
+      <h3><span class="i18n-en">{{ article.title_en }}</span><span class="i18n-rw">{{ article.title_rw }}</span></h3>
+      {% if article.hook_en or article.hook_rw %}<p class="journal-excerpt"><span class="i18n-en">{{ article.hook_en }}</span><span class="i18n-rw">{{ article.hook_rw }}</span></p>{% endif %}
+      {% include "articles/partials/metadata.html" with show_author=True %}
+    </div>
+  </a>
+</article>

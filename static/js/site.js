@@ -26,7 +26,9 @@
   }
 
   /* ---------- LANGUAGE TOGGLE (instant, client-side, persisted) ---------- */
+  var kinyarwandaEnabled = CONFIG.kinyarwandaEnabled === true;
   function setLang(lang) {
+    lang = kinyarwandaEnabled && lang === "rw" ? "rw" : "en";
     document.body.classList.toggle("lang-rw", lang === "rw");
     document.documentElement.lang = lang;
     document.querySelectorAll('[data-calendar-download]').forEach(function (link) {
@@ -48,16 +50,17 @@
       button.setAttribute("aria-pressed", active);
     });
     try {
-      localStorage.setItem("ytr_lang", lang);
+      if (kinyarwandaEnabled) localStorage.setItem("ytr_lang", lang);
     } catch (e) {}
   }
   document.querySelectorAll("[data-language]").forEach(function (button) {
     button.addEventListener("click", function () { setLang(button.getAttribute("data-language")); });
   });
+  var saved = "en";
   try {
-    var saved = localStorage.getItem("ytr_lang");
-    if (saved) setLang(saved);
+    if (kinyarwandaEnabled) saved = localStorage.getItem("ytr_lang") || "en";
   } catch (e) {}
+  setLang(saved);
 
   /* ---------- CALENDAR LINK ---------- */
   (function calLink() {

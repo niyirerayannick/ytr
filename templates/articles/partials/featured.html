@@ -1,0 +1,13 @@
+<article class="journal-featured {% if home_feature %}journal-featured-home{% endif %}">
+  <a class="journal-featured-image" href="{{ article.get_absolute_url }}" aria-label="{{ article.title_en }}" data-journal-label-en="{{ article.title_en }}" data-journal-label-rw="{{ article.title_rw|default:article.title_en }}">
+    {% include "articles/partials/image.html" with priority=True image_sizes="(min-width: 900px) 560px, 100vw" %}
+  </a>
+  <div class="journal-featured-copy">
+    <div class="journal-featured-labels">{% include "articles/partials/category.html" %}
+    <p class="journal-eyebrow"><span class="i18n-en">{% if article.is_featured %}Featured{% else %}Latest reflection{% endif %}</span><span class="i18n-rw">{% if article.is_featured %}Inyandiko yatoranyijwe{% else %}Inyandiko iheruka{% endif %}</span></p></div>
+    {% if home_feature %}<h3>{% else %}<h2>{% endif %}<a href="{{ article.get_absolute_url }}"><span class="i18n-en">{{ article.title_en }}</span><span class="i18n-rw">{{ article.title_rw }}</span></a>{% if home_feature %}</h3>{% else %}</h2>{% endif %}
+    {% if article.hook_en or article.hook_rw %}<p class="journal-featured-excerpt"><span class="i18n-en">{{ article.hook_en }}</span><span class="i18n-rw">{{ article.hook_rw }}</span></p>{% endif %}
+    {% include "articles/partials/metadata.html" with show_author=True %}
+    <a class="journal-text-link" href="{{ article.get_absolute_url }}"><span class="i18n-en">Read the article</span><span class="i18n-rw">Soma inyandiko</span><span aria-hidden="true">↗</span></a>
+  </div>
+</article>

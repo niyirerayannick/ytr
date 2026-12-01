@@ -9,6 +9,8 @@ const MAX_PUBLIC_PAGES = 24;
 const SHELL_URLS = [
   "{% static 'branding/ytr-logo-small.png' %}",
   "{% static 'css/dist.css' %}",
+  "{% static 'css/articles.css' %}",
+  "{% static 'js/articles.js' %}",
   "{% static 'js/site.js' %}",
   "{% static 'js/pwa.js' %}",
   "{% static 'js/recurring-devotion.js' %}",

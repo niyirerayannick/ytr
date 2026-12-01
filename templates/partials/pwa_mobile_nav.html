@@ -21,10 +21,10 @@
   <a role="menuitem" href="{% url 'library:list' %}"><span class="i18n-en">Library</span><span class="i18n-rw">Isomero</span></a>
   <a role="menuitem" href="{% url 'faq:list' %}"><span class="i18n-en">FAQ</span><span class="i18n-rw">Ibibazo</span></a>
   <a role="menuitem" href="{% url 'engagement:contact' %}"><span class="i18n-en">Contact</span><span class="i18n-rw">Twandikire</span></a>
-  <div class="pwa-more-lang" role="group" aria-label="Language">
+  {% if kinyarwanda_enabled %}<div class="pwa-more-lang" role="group" aria-label="Language">
     <button type="button" data-language="en" class="active" aria-pressed="true">EN</button>
     <button type="button" data-language="rw" aria-pressed="false">KN</button>
-  </div>
+  </div>{% endif %}
   <a role="menuitem" href="{% url 'core:home' %}"><span class="i18n-en">View public site</span><span class="i18n-rw">Reba urubuga rusanzwe</span></a>
   <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" role="menuitem"><span class="i18n-en">Log out</span><span class="i18n-rw">Sohoka</span></button></form>
 </div>

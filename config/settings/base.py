@@ -95,6 +95,7 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = env("TIME_ZONE", default="Africa/Kigali")
 USE_I18N = True
+KINYARWANDA_ENABLED = env.bool("KINYARWANDA_ENABLED", default=False)
 USE_TZ = True
 
 STATIC_URL = "static/"

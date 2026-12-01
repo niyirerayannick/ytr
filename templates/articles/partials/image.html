@@ -1,0 +1,11 @@
+{% load static %}
+<figure class="journal-image {% if not article.cover_image %}is-fallback{% endif %}">
+  {% if article.cover_image %}
+  <img src="{{ article.cover_image.url }}"
+       srcset="{% url 'articles:image' article.slug 320 %}?v={{ article.updated_at|date:'U' }} 320w, {% url 'articles:image' article.slug 640 %}?v={{ article.updated_at|date:'U' }} 640w, {% url 'articles:image' article.slug 960 %}?v={{ article.updated_at|date:'U' }} 960w, {% url 'articles:image' article.slug 1440 %}?v={{ article.updated_at|date:'U' }} 1440w"
+       sizes="{{ image_sizes|default:'(min-width: 1000px) 360px, (min-width: 641px) 50vw, 100vw' }}"
+       width="960" height="600" alt="{{ article.title_en }}" data-alt-en="{{ article.title_en }}" data-alt-rw="{{ article.title_rw|default:article.title_en }}"
+       {% if priority %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+  {% endif %}
+  <span class="journal-fallback" aria-hidden="true"><span class="journal-fallback-mark">YTR<span>JOURNAL</span></span><span class="journal-fallback-rule"></span><span class="journal-fallback-word"><span class="i18n-en">Rooted in Scripture.</span><span class="i18n-rw">Gushinga imizi mu Byanditswe Byera.</span></span></span>
+</figure>

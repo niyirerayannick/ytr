@@ -1,0 +1,4 @@
+<nav class="journal-categories" aria-label="Article categories">
+  <a href="{{ all_articles_url }}" {% if not selected_category %}aria-current="page"{% endif %}><span class="i18n-en">All articles</span><span class="i18n-rw">Inyandiko zose</span></a>
+  {% for item in category_links %}<a href="{{ item.url }}" {% if item.active %}aria-current="page"{% endif %}><span class="i18n-en">{{ item.category.name_en }}</span><span class="i18n-rw">{{ item.category.name_rw|default:item.category.name_en }}</span></a>{% endfor %}
+</nav>

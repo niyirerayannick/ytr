@@ -1,0 +1,11 @@
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="journal-pagination" aria-label="Article pagination">
+  <div>{% if pagination.previous_url %}<a href="{{ pagination.previous_url }}" rel="prev"><span aria-hidden="true">←</span> <span class="i18n-en">Previous</span><span class="i18n-rw">Izibanza</span></a>{% endif %}</div>
+  <div class="journal-page-numbers">
+    {% for item in pagination.pages %}
+      {% if item.ellipsis %}<span aria-hidden="true">…</span>{% else %}<a href="{{ item.url }}" aria-label="Page {{ item.number }}" {% if item.current %}aria-current="page"{% endif %}>{{ item.number }}</a>{% endif %}
+    {% endfor %}
+  </div>
+  <div>{% if pagination.next_url %}<a href="{{ pagination.next_url }}" rel="next"><span class="i18n-en">Next</span><span class="i18n-rw">Izikurikira</span> <span aria-hidden="true">→</span></a>{% endif %}</div>
+</nav>
+{% endif %}

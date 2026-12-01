@@ -22,6 +22,29 @@ class Author(models.Model):
         return self.name
 
 
+class Category(models.Model):
+    name_en = models.CharField(max_length=150, unique=True)
+    name_rw = models.CharField(max_length=150, blank=True)
+    slug = models.SlugField(max_length=160, unique=True, blank=True)
+
+    class Meta:
+        ordering = ["name_en"]
+        verbose_name_plural = "categories"
+
+    def __str__(self):
+        return self.name_en
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(self.name_en) or "category"
+            candidate, suffix = base, 2
+            while Category.objects.exclude(pk=self.pk).filter(slug=candidate).exists():
+                candidate = f"{base}-{suffix}"
+                suffix += 1
+            self.slug = candidate
+        super().save(*args, **kwargs)
+
+
 class Article(ReviewableContent):
     slug = models.SlugField(max_length=220, unique=True, blank=True)
 
@@ -39,6 +62,7 @@ class Article(ReviewableContent):
     verse_ref_rw = models.CharField(max_length=120, blank=True)
 
     author = models.ForeignKey(Author, on_delete=models.SET_NULL, null=True, blank=True, related_name="articles")
+    category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True, related_name="articles")
 
     cover_image = models.ImageField(upload_to="articles/", blank=True, null=True)
     icon = models.CharField(max_length=30, choices=ICON_CHOICES, default="flame")
@@ -74,6 +98,16 @@ class Article(ReviewableContent):
 
     def body_paragraphs_rw(self):
         return [p.strip() for p in self.body_rw.split("\n\n") if p.strip()]
+
+    @property
+    def reading_minutes_en(self):
+        from .presentation import reading_minutes
+        return reading_minutes(self.body_en)
+
+    @property
+    def reading_minutes_rw(self):
+        from .presentation import reading_minutes
+        return reading_minutes(self.body_rw)
 
     def related_articles(self, count=3):
         return (

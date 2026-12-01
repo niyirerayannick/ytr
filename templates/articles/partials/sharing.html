@@ -1,0 +1,8 @@
+<div class="journal-share" role="group" aria-label="Share this article" data-share-title-en="{{ article.title_en }}" data-share-title-rw="{{ article.title_rw|default:article.title_en }}" data-share-url="{{ canonical_url }}">
+  <span class="journal-share-label"><span class="i18n-en">Share this reflection</span><span class="i18n-rw">Sangiza abandi iyi nyandiko</span></span>
+  <a href="{{ whatsapp_url }}" data-article-whatsapp target="_blank" rel="noopener noreferrer" aria-label="Share on WhatsApp">WhatsApp <span aria-hidden="true">↗</span></a>
+  <a href="{{ facebook_url }}" target="_blank" rel="noopener noreferrer" aria-label="Share on Facebook">Facebook <span aria-hidden="true">↗</span></a>
+  <button type="button" data-copy-article="{{ canonical_url }}"><span class="i18n-en" data-copy-label="en">Copy link</span><span class="i18n-rw" data-copy-label="rw">Koporora ihuza</span></button>
+  <span class="journal-sr-only" data-copy-status role="status" aria-live="polite"></span>
+  <input class="journal-copy-fallback" data-copy-fallback value="{{ canonical_url }}" readonly aria-label="Article URL" hidden>
+</div>

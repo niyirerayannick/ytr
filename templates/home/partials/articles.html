@@ -1,0 +1,11 @@
+{% if articles %}
+<section class="journal-home" aria-labelledby="home-journal-title">
+  <div class="wrap">
+    <div class="journal-section-heading">
+      <div><p class="journal-eyebrow"><span class="i18n-en">ROOTED IN SCRIPTURE</span><span class="i18n-rw">GUSHINGA IMIZI MU BYANDITSWE BYERA</span></p><h2 id="home-journal-title"><span class="i18n-en">Truth that transforms lives.</span><span class="i18n-rw">Ukuri guhindura ubuzima.</span></h2><p class="journal-section-description"><span class="i18n-en">Explore our latest teachings and reflections.</span><span class="i18n-rw">Soma inyigisho n’inyandiko zacu ziheruka.</span></p></div>
+      <a class="journal-text-link" href="{% url 'articles:list' %}"><span class="i18n-en">View All Articles</span><span class="i18n-rw">Reba inyandiko zose</span><span aria-hidden="true">↗</span></a>
+    </div>
+    {% if articles|length == 1 %}{% include "articles/partials/featured.html" with article=articles.0 home_feature=True %}{% else %}<div class="journal-grid">{% for article in articles %}{% include "articles/partials/card.html" %}{% endfor %}</div>{% endif %}
+  </div>
+</section>
+{% endif %}

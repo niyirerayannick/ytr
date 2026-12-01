@@ -1,0 +1,108 @@
+﻿YOUTH TIME REVIVAL ARTICLES MODULE REDESIGN
+1 December 2026
+
+Implemented functionality
+The homepage now uses the approved ROOTED IN SCRIPTURE / Truth that transforms lives introduction and displays at most three recent published articles. A single article uses a compact featured layout. The entire section is omitted when there are no published articles.
+
+The listing uses the approved THE YTR JOURNAL / Grounded in the Truth introduction, a featured article, category navigation, bilingual server-side search, an editorial grid and pagination. Each page contains nine distinct articles total: on an unfiltered first page, the featured item counts as one and eight remain in the grid. Search pages use nine grid items. Queries and categories persist through pagination; changing category preserves the search and clearing search preserves the category.
+
+The reading page uses a centered 720px container with breadcrumbs, category, actual title/excerpt, actual stored author information, publication date, language-specific estimated reading time, responsive cover, WhatsApp/Facebook sharing, copying with an accessible fallback, reading progress, author biography, related published articles and Back to Articles navigation. Existing login/save/bookmark forms and CSRF protection remain functional. Missing authors are omitted instead of being attributed to an invented YTR Team author.
+
+Reading time is calculated from the rendered, visible article body at approximately 200 words per minute, rounded up. Existing plain text remains paragraph-based. Optional Markdown and sanitized HTML support headings, emphasis, Scripture blockquotes, lists, tables, code and embedded images. Scripts, event handlers, unsafe links, arbitrary styles and executable embeds are excluded. Article bodies are never rewritten in the database.
+
+Images use original database cover files and cached WebP derivatives at 320, 640, 960 and 1440 pixels, cropped consistently to 16:10 with Pillow (already a dependency). Original uploads are not overwritten. Cards use responsive srcset/sizes and lazy loading; featured/reading images load eagerly. Missing or failed covers use a branded typographic fallback. The image endpoint serves published articles only.
+
+Category support and migration
+The original Article model had no category field or category records. Optional Category support was added to complete the requested filters without inventing records. Categories have an English name, optional Kinyarwanda name and stable slug. Article.category is nullable and uses SET_NULL, so removing a category retains its articles. Categories are managed in the existing Django admin and can be assigned in existing article editor forms. Public navigation includes only categories with published articles.
+
+Migration: apps/articles/migrations/0003_category_article_category.py
+This additive migration has been applied locally. Other environments need the normal deployment command: python manage.py migrate
+No existing slugs, article URLs, statuses, authors, content or image paths were renamed or replaced. A migration regression test verifies existing published article IDs, slugs, author references, content, status and cover path are retained.
+
+Scope and preservation
+Shared editorial components cover cards, featured articles, images, metadata, categories, pagination, sharing and related content. Styling is scoped to journal components. Existing article/detail/list URLs remain; one derivative-image endpoint was added. No new dependencies were introduced.
+
+The malformed existing Google Fonts URL was corrected to load the already configured Fraunces and Work Sans families. Original font families and brand tokens were retained. Article CSS and JavaScript were added to the existing service-worker shell asset list to preserve offline article presentation; existing public/private cache eligibility remains unchanged.
+
+Article-specific canonical, description, author, publication, Open Graph and Twitter metadata were added or preserved using actual article fields. Existing social imagery remains the fallback. HTML uses semantic sections/articles, one reading-page H1, descriptive cover alt text, labels, keyboard-accessible controls, focus outlines, live copy feedback and a decorative progress bar hidden from assistive technology.
+
+English and Kinyarwanda
+Both languages are implemented for the new editorial interface, metadata, reading time, image labels and sharing titles. The current KINYARWANDA_ENABLED=False setting remains unchanged: the working site still shows English only. QA fixtures explicitly enable both languages for validation. New Kinyarwanda editorial copy is marked in template comments for ministry leadership review before publication.
+
+Working database and QA data
+The working database still contains 0 articles, 0 authors and 0 categories. No fake articles, authors, categories or placeholder publication records were added to it. The homepage article section therefore stays hidden until a real article is published.
+
+Zero/one/many/long/broken-image scenarios are rendered with a disposable Django test database and temporary media storage. The QA script checks working record counts afterward. Repository article text and existing branding assets are reused where appropriate; synthetic category/author/multiple-article values exist only in isolated test fixtures. Screenshot examples are QA previews, not published ministry content. No real article featured images were available locally; file-backed cover handling was exercised with existing repository branding assets in disposable storage.
+
+Verification results
+- Full Django suite: 249 tests passed.
+- Editorial browser suite: 19 tests passed in Chromium.
+- Viewports: 320px, 390px, 768px and 1440px.
+- Both languages checked, with zero, one and multiple published articles.
+- Checked three/two/one grid columns, compact single-article layout, no horizontal page overflow, long titles and long content.
+- Checked categories, search, combined category/search filtering, query-preserving pagination and clear navigation.
+- Checked actual author metadata, bookmarks and login wiring, canonical/social metadata and published-only image access.
+- Checked responsive image files, missing covers, broken-cover fallback, formatted quotations, headings, lists, tables and embedded images.
+- Checked WhatsApp/Facebook URL wiring, clipboard success and failure fallback, and progress reaching completion.
+- Checked safe rendering against executable HTML and unsafe URL schemes.
+- Checked category deletion and schema migration preserve existing article records.
+- python manage.py check: passed.
+- python manage.py makemigrations --check --dry-run: no pending model changes.
+- git diff --check: passed.
+- Final continuation check on 1 December 2026: all 25 focused article Django tests and all 19 article Chromium tests passed.
+- Confirmed Category is available in Django Admin and on the existing ArticleContentForm used by editor interfaces.
+- Confirmed migration 0003 is applied locally and no additional migration is pending.
+- Confirmed the working database was unchanged across QA: the database SHA-256 matched before and after, and article/author/category counts remained 0/0/0.
+- Rechecked English-only behavior: KINYARWANDA_ENABLED remains False; bilingual checks ran only with isolated QA overrides.
+- Reviewed zero-, one- and multiple-article states and desktop/tablet/mobile captures; no outstanding article UI issues found.
+- The unrelated full PWA/browser suite was not rerun; existing Django cache-policy tests passed and new article assets are included in the existing shell cache list.
+
+Screenshots and fixtures
+Final English-only QA previews matching the current language setting:
+  test-results/articles-home-many-{390|768|1440}-en.png
+  test-results/articles-list-many-{390|768|1440}-en.png
+  test-results/articles-detail-{390|768|1440}-en.png
+
+Zero/one/many published-article previews:
+  test-results/articles-list-{zero|one|many}-390-en.png
+
+Full bilingual scenario captures:
+  test-results/articles-home-{one|many}-{320|390|768|1440}-{en|rw}.png
+  test-results/articles-list-{zero|one|many}-{320|390|768|1440}-{en|rw}.png
+  test-results/articles-detail-{320|390|768|1440}-{en|rw}.png
+
+All screenshots and rendered QA fixtures are ignored test artifacts, not production assets. Layout previews were visually inspected on desktop, tablet and mobile.
+
+Modified and added files for this redesign
+apps/articles/admin.py
+apps/articles/models.py
+apps/articles/views.py
+apps/articles/urls.py
+apps/articles/presentation.py
+apps/articles/tests.py
+apps/articles/migrations/0003_category_article_category.py
+apps/core/views.py
+apps/core/templatetags/article_editorial.py
+apps/dashboard/forms.py
+templates/base.html
+templates/service-worker.js
+templates/home/home.html
+templates/home/partials/articles.html
+templates/partials/article_card.html
+templates/articles/article_list.html
+templates/articles/article_detail.html
+templates/articles/partials/assets.html
+templates/articles/partials/image.html
+templates/articles/partials/metadata.html
+templates/articles/partials/card.html
+templates/articles/partials/featured.html
+templates/articles/partials/categories.html
+templates/articles/partials/category.html
+templates/articles/partials/pagination.html
+templates/articles/partials/sharing.html
+templates/articles/partials/related.html
+static/css/articles.css
+static/js/articles.js
+scripts/render-articles-qa.py
+e2e/articles-editorial.spec.js
+docs/articles-redesign-report.txt

@@ -14,7 +14,7 @@ class ArticleContentForm(forms.ModelForm):
             "title_en", "title_rw", "hook_en", "hook_rw",
             "body_en", "body_rw",
             "verse_text_en", "verse_text_rw", "verse_ref_en", "verse_ref_rw",
-            "author", "cover_image", "icon", "color",
+            "author", "category", "cover_image", "icon", "color",
         ]
         widgets = {
             "body_en": forms.Textarea(attrs={"rows": 8}),

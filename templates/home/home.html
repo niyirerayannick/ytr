@@ -4,6 +4,8 @@
 {% block title_rw %}Igicaniro kibaka igisekuru — Youth Time Revival{% endblock %}
 
 {% comment %}New Kinyarwanda content is a draft requiring ministry leadership review before production publication.{% endcomment %}
+{% block extra_head %}{% include "articles/partials/assets.html" %}{% endblock %}
+
 {% block content %}
 <section id="view-home">
   {% include "home/partials/hero.html" %}
@@ -57,26 +59,7 @@
 
   {% include "home/partials/explore.html" %}
 
-  <div class="section section-alt">
-    <div class="wrap">
-      <div class="section-head">
-        <h2><span class="i18n-en">From the articles</span><span class="i18n-rw">Ibyanditswe bishya</span></h2>
-        <p class="i18n-en">Teaching rooted in Scripture to nurture disciples and equip a generation for the Kingdom agenda.</p>
-        <p class="i18n-rw">Inyigisho zishingiye ku Byanditswe Byera zo kurera abigishwa no gutegurira igisekuru umugambi w’Ubwami bw’Imana.</p>
-      </div>
-      <div class="article-grid article-grid--wide">
-        {% for article in articles %}
-          {% include "partials/article_card.html" %}
-        {% empty %}
-          <p class="i18n-en" style="padding:22px">No articles yet.</p>
-          <p class="i18n-rw" style="padding:22px">Nta byanditswe biraboneka.</p>
-        {% endfor %}
-      </div>
-      <div style="margin-top:30px">
-        <a class="btn btn-outline-night" href="{% url 'articles:list' %}"><span class="i18n-en">See all articles</span><span class="i18n-rw">Reba ibyanditswe byose</span></a>
-      </div>
-    </div>
-  </div>
+  {% include "home/partials/articles.html" %}
 
   {% include "home/partials/invitation.html" %}
 

@@ -7,4 +7,5 @@ app_name = "articles"
 urlpatterns = [
     path("", views.article_list, name="list"),
     path("<slug:slug>/", views.article_detail, name="detail"),
+    path("<slug:slug>/image/<int:width>/", views.article_image, name="image"),
 ]

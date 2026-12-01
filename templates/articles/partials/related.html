@@ -1,0 +1,8 @@
+{% if related_articles %}
+<section class="journal-related" aria-labelledby="journal-related-title">
+  <div class="wrap">
+    <div class="journal-section-heading"><div><p class="journal-eyebrow"><span class="i18n-en">Keep growing</span><span class="i18n-rw">Komeza gukura</span></p><h2 id="journal-related-title"><span class="i18n-en">Continue in the Word.</span><span class="i18n-rw">Komeza mu Ijambo.</span></h2></div><a class="journal-text-link" href="{% url 'articles:list' %}"><span class="i18n-en">All articles</span><span class="i18n-rw">Inyandiko zose</span><span aria-hidden="true">↗</span></a></div>
+    <div class="journal-grid">{% for article in related_articles %}{% include "articles/partials/card.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}

@@ -8,14 +8,14 @@ from zoneinfo import ZoneInfo
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.template.loader import render_to_string
-from django.test import Client
+from django.test import Client, override_settings
 
 from apps.morning_devotions.schedule import get_morning_devotion_status
 
 out = Path('test-results/recurring-fixtures')
 out.mkdir(parents=True, exist_ok=True)
 states = {'upcoming': (4, 44), 'starting_soon': (4, 45), 'live': (5, 0), 'finished': (6, 20)}
-with transaction.atomic():
+with transaction.atomic(), override_settings(KINYARWANDA_ENABLED=True):
     user = get_user_model().objects.create_user(username='qa-recurring-' + uuid4().hex[:12])
     for state, (hour, minute) in states.items():
         now = datetime(2026, 10, 20, hour, minute, tzinfo=ZoneInfo('Africa/Maputo'))
