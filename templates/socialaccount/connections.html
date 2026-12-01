@@ -1,0 +1,30 @@
+{% extends "accounts/auth_base.html" %}
+{% load i18n socialaccount %}
+
+{% block page_title %}{% trans "Account Connections" %}{% endblock %}
+{% block auth_heading %}{% trans "Connected accounts." %}{% endblock %}
+{% block auth_description %}{% trans "Connect a verified Google account that uses the same email address as your YTR account." %}{% endblock %}
+{% block auth_content %}
+  {% if form.accounts %}
+  <form class="auth-form" method="post" action="{% url 'socialaccount_connections' %}">
+    {% csrf_token %}
+    <fieldset class="auth-connections">
+      <legend>{% trans "Connected sign-in methods" %}</legend>
+      {{ form.account }}
+    </fieldset>
+    <button class="auth-submit" type="submit">{% trans "Disconnect selected account" %}</button>
+  </form>
+  {% else %}
+  <p class="auth-status">{% trans "No social accounts are connected yet." %}</p>
+  {% endif %}
+
+  {% if google_oauth_enabled %}
+  <form class="auth-google-form auth-connect-form" method="post" action="{% provider_login_url 'google' process='connect' %}">
+    {% csrf_token %}
+    <button class="auth-google-button" type="submit">
+      <span>{% trans "Connect Google" %}</span>
+    </button>
+  </form>
+  {% endif %}
+  <p class="auth-switch"><a href="{% url 'dashboard:home' %}">{% trans "Return to your dashboard" %}</a></p>
+{% endblock %}

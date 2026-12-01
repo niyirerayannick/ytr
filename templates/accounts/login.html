@@ -1,47 +1,60 @@
-{% extends "base.html" %}
-{% block title %}Log in — Youth Time Revival{% endblock %}
+{% extends "accounts/auth_base.html" %}
+{% load i18n %}
 
-{% load static %}
-{% block content %}
-<section>
-  <div class="section">
-    <div class="wrap" style="max-width:420px">
-      <img class="auth-logo" src="{% static 'branding/ytr-logo-small.png' %}" width="256" height="256" alt="Youth Time Revival">
-      <div class="section-head">
-        <h2>Log in</h2>
-      </div>
+{% block page_title %}{% trans "Sign in" %}{% endblock %}
+{% block auth_heading %}{% trans "Welcome back." %}{% endblock %}
+{% block auth_description %}{% trans "Continue your journey of faith, prayer and spiritual growth." %}{% endblock %}
 
-      {% if messages %}
-      <div style="margin-bottom:26px; display:flex; flex-direction:column; gap:10px">
-        {% for message in messages %}
-        <div style="border:1px solid var(--line); background:var(--paper-2); padding:14px 18px; font-size:0.92rem">{{ message }}</div>
-        {% endfor %}
-      </div>
-      {% endif %}
+{% block auth_content %}
+  {% include "accounts/partials/google_button.html" %}
+  <div class="auth-divider"><span>{% trans "or continue with email" %}</span></div>
 
-      <form method="post" novalidate>
-        {% csrf_token %}
-        {% for field in form %}
-        <div class="form-field">
-          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-          {{ field }}
-          {% for error in field.errors %}<p style="color:var(--color-error); font-size:0.85rem; margin-top:4px">{{ error }}</p>{% endfor %}
-        </div>
-        {% endfor %}
-        {% if form.non_field_errors %}
-        <p style="color:var(--color-error); font-size:0.85rem; margin-bottom:14px">{{ form.non_field_errors }}</p>
-        {% endif %}
-        <input type="hidden" name="next" value="{{ next }}">
-        <button class="btn btn-ember" type="submit">Log in</button>
-      </form>
+  <form class="auth-form" method="post" action="{% url 'accounts:login' %}" novalidate>
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% if form.non_field_errors %}
+      <div class="auth-error" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
 
-      <p style="margin-top:22px; font-size:0.92rem; color:var(--ink-soft)">
-        <a href="{% url 'accounts:password_reset' %}" style="color:var(--ember); font-weight:600">Forgot password?</a>
-      </p>
-      <p style="margin-top:12px; font-size:0.92rem; color:var(--ink-soft)">
-        Need an account? <a href="{% url 'accounts:register' %}" style="color:var(--ember); font-weight:600">Sign up</a>
-      </p>
+    <div class="auth-field">
+      <label for="{{ form.username.id_for_label }}">{% trans "Email address or username" %}</label>
+      {{ form.username }}
+      {% for error in form.username.errors %}<p class="auth-error" role="alert">{{ error }}</p>{% endfor %}
     </div>
-  </div>
-</section>
+
+    <div class="auth-field">
+      <label for="{{ form.password.id_for_label }}">{% trans "Password" %}</label>
+      <div class="auth-password-wrap">
+        {{ form.password }}
+        <button class="auth-password-toggle" type="button" data-password-toggle
+                aria-controls="{{ form.password.id_for_label }}" aria-pressed="false"
+                data-show-label="{% trans 'Show password' %}" data-hide-label="{% trans 'Hide password' %}"
+                aria-label="{% trans 'Show password' %}">
+          <span data-show-label>{% trans "Show" %}</span>
+          <span data-hide-label hidden>{% trans "Hide" %}</span>
+        </button>
+      </div>
+      {% for error in form.password.errors %}<p class="auth-error" role="alert">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="auth-form-row">
+      <label class="auth-check" for="{{ form.remember_me.id_for_label }}">
+        {{ form.remember_me }} <span>{% trans "Remember me" %}</span>
+      </label>
+      <a class="auth-forgot" href="{% url 'accounts:password_reset' %}">{% trans "Forgot password?" %}</a>
+    </div>
+
+    <button class="auth-submit" type="submit">{% trans "Sign in" %}</button>
+  </form>
+
+  <p class="auth-switch">
+    {% trans "New to YTR?" %}
+    <a href="{% url 'accounts:register' %}">{% trans "Create an account" %}</a>
+  </p>
+{% endblock %}
+
+{% block extra_head %}
+  {{ block.super }}
+  {% load static %}
+  <script src="{% static 'js/auth.js' %}" defer></script>
 {% endblock %}

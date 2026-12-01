@@ -1,0 +1,12 @@
+{% extends "accounts/auth_base.html" %}
+{% load i18n socialaccount %}
+
+{% block page_title %}{% trans "Continue with Google" %}{% endblock %}
+{% block auth_heading %}{% trans "Continue with Google." %}{% endblock %}
+{% block auth_description %}{% trans "Continue your journey of faith, prayer and spiritual growth." %}{% endblock %}
+{% block auth_content %}
+  <form class="auth-google-form" method="post" action="{% provider_login_url provider.id process=process %}">
+    {% csrf_token %}
+    <button class="auth-submit" type="submit">{% trans "Continue" %}</button>
+  </form>
+{% endblock %}

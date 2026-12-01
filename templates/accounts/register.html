@@ -1,49 +1,37 @@
-{% extends "base.html" %}
-{% block title %}Create your YTR account{% endblock %}
+{% extends "accounts/auth_base.html" %}
+{% load i18n static %}
 
-{% load static %}
-{% block content %}
-<section>
-  <div class="section">
-    <div class="wrap" style="max-width:560px">
-      <img class="auth-logo" src="{% static 'branding/ytr-logo-small.png' %}" width="256" height="256" alt="Youth Time Revival">
-      <div class="section-head">
-        <h2>Create your account</h2>
-        <p>Join YTR to access your devotional home, saved resources, and the member dashboard.</p>
-      </div>
+{% block page_title %}{% trans "Create an account" %}{% endblock %}
+{% block auth_heading %}{% trans "Begin your journey." %}{% endblock %}
+{% block auth_description %}{% trans "Be part of a generation revived through prayer, faith and fellowship with the Holy Spirit." %}{% endblock %}
 
-      {% if messages %}
-      <div style="margin-bottom:26px; display:flex; flex-direction:column; gap:10px">
-        {% for message in messages %}
-        <div style="border:1px solid var(--line); background:var(--paper-2); padding:14px 18px; font-size:0.92rem">{{ message }}</div>
-        {% endfor %}
-      </div>
-      {% endif %}
+{% block auth_content %}
+  {% include "accounts/partials/google_button.html" %}
+  <div class="auth-divider"><span>{% trans "or continue with email" %}</span></div>
 
-      <form method="post" novalidate>
-        {% csrf_token %}
-        {% for field in form %}
-        {% if field.name == "website" %}
-          <div class="honeypot" aria-hidden="true">{{ field }}</div>
-        {% else %}
-        <div class="form-field">
+  <form class="auth-form" method="post" action="{% url 'accounts:register' %}" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="auth-error" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    {% for field in form %}
+      {% if field.name == "website" %}
+        <div class="auth-honeypot" aria-hidden="true">{{ field }}</div>
+      {% else %}
+        <div class="auth-field">
           <label for="{{ field.id_for_label }}">{{ field.label }}</label>
           {{ field }}
-          {% if field.help_text %}<p style="color:var(--ink-soft); font-size:0.8rem; margin-top:4px">{{ field.help_text }}</p>{% endif %}
-          {% for error in field.errors %}<p style="color:var(--color-error); font-size:0.85rem; margin-top:4px">{{ error }}</p>{% endfor %}
+          {% if field.help_text %}<div class="auth-status">{{ field.help_text|safe }}</div>{% endif %}
+          {% for error in field.errors %}<p class="auth-error" role="alert">{{ error }}</p>{% endfor %}
         </div>
-        {% endif %}
-        {% endfor %}
-        {% if form.non_field_errors %}
-        <p style="color:var(--color-error); font-size:0.85rem; margin-bottom:14px">{{ form.non_field_errors }}</p>
-        {% endif %}
-        <button class="btn btn-ember" type="submit">Create account</button>
-      </form>
+      {% endif %}
+    {% endfor %}
+    <button class="auth-submit" type="submit">{% trans "Create account" %}</button>
+  </form>
 
-      <p style="margin-top:22px; font-size:0.92rem; color:var(--ink-soft)">
-        Already have an account? <a href="{% url 'accounts:login' %}" style="color:var(--ember); font-weight:600">Log in</a>
-      </p>
-    </div>
-  </div>
-</section>
+  <p class="auth-switch">
+    {% trans "Already have an account?" %}
+    <a href="{% url 'accounts:login' %}">{% trans "Sign in" %}</a>
+  </p>
 {% endblock %}

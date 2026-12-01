@@ -11,6 +11,8 @@ handler500 = "apps.core.views.error_500"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("apps.accounts.urls")),
+    path("accounts/", include("allauth.urls")),
+    path("i18n/", include("django.conf.urls.i18n")),
     path("dashboard/", include("apps.dashboard.urls")),
     path("", include("apps.core.urls")),
     path("devotions/", include("apps.devotions.urls")),

@@ -64,3 +64,35 @@ The member dashboard now presents:
 - the registration form contains a honeypot field to reject bot submissions
 - only safe same-host redirect targets are used for member actions
 - authenticated member routes remain restricted to the correct role
+- sign-in and registration requests are throttled by client IP; production should also use a shared cache and reverse-proxy limits as described in `docs/security.md`
+
+## Google authentication
+
+Google sign-in is optional. Set both values in the deployment environment or secret manager:
+
+```text
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+```
+
+The Google button is shown disabled with a setup notice until both values are present; email/password sign-in and registration continue to work. Credentials are only read by Django and are never rendered into page source. The provider requests only `openid`, `email`, and `profile`, uses PKCE, and validates OAuth state through django-allauth.
+
+Create a Google OAuth client with application type **Web application**. Add these authorized origins and redirect URIs to the client:
+
+| Environment | Authorized JavaScript origin | Authorized redirect URI |
+| --- | --- | --- |
+| Local development | `http://localhost:8000` | `http://localhost:8000/accounts/google/login/callback/` |
+| Local development | `http://127.0.0.1:8000` | `http://127.0.0.1:8000/accounts/google/login/callback/` |
+| Production | `https://chayilfnd.cloud` | `https://chayilfnd.cloud/accounts/google/login/callback/` |
+
+Use the same hostname consistently between the browser, `ALLOWED_HOSTS`, and the callback URI. The production callback must use HTTPS. No Google API scopes beyond the identity scopes above are requested.
+
+New Google registrations require a verified Google email and explicit completion of the signup form. They receive the existing ordinary member profile; Google sign-in never grants staff or administrator privileges. A matching local email is not linked automatically. To link it, the user must sign in to the existing account and complete the connection flow for that same verified email. Account connections are available at `/accounts/3rdparty/`.
+
+## Deployment and configuration
+
+The project now installs Django Sites and django-allauth's account and social-account apps. No custom user-model or accounts-model migration is introduced, but deployments must run `python manage.py migrate` to apply the new Sites/allauth migrations. The production container already runs migrations at startup; review the migration plan and take the normal database backup before deployment.
+
+Set `PRIVACY_POLICY_URL` and `TERMS_OF_USE_URL` to approved policy documents. The authentication pages intentionally omit each link when its URL is unset. The public homepage is not treated as a policy document, so the current production root URL should not be configured as the Privacy Policy until it points to the approved text.
+
+The authentication pages use a scoped Django locale middleware and provide English/Kinyarwanda strings from `locale/rw/LC_MESSAGES/django.po`. Compile catalogs with `python manage.py compilemessages` in environments where gettext is available before packaging translations. Other public pages remain on the configured default language, and the existing `KINYARWANDA_ENABLED` setting is unchanged.

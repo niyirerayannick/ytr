@@ -1,0 +1,248 @@
+msgid ""
+msgstr ""
+"Language: rw\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Sign in"
+msgstr "Injira"
+
+msgid "Welcome back."
+msgstr "Urakaza neza."
+
+msgid "Continue your journey of faith, prayer and spiritual growth."
+msgstr "Komeza urugendo rwawe rwo kwizera, gusenga no gukura mu mwuka."
+
+msgid "Continue with Google"
+msgstr "Komeza ukoresheje Google"
+
+msgid "Google sign-in is not configured yet. You can continue with email."
+msgstr "Kwinjira ukoresheje Google ntibirashyirwaho. Ushobora gukomeza ukoresheje imeri."
+
+msgid "or continue with email"
+msgstr "cyangwa ukomeze ukoresheje imeri"
+
+msgid "Email address"
+msgstr "Aderesi ya imeri"
+
+msgid "Email address or username"
+msgstr "Aderesi ya imeri cyangwa izina ukoresha"
+
+msgid "Password"
+msgstr "Ijambobanga"
+
+msgid "Password confirmation"
+msgstr "Emeza ijambobanga"
+
+msgid "Username"
+msgstr "Izina ukoresha"
+
+msgid "The two password fields didn’t match."
+msgstr "Aho wanditse ijambobanga ntihahuje."
+
+msgid "This password is too short. It must contain at least %(min_length)d characters."
+msgstr "Iri jambobanga ni rigufi cyane. Rigomba kugira nibura inyuguti %(min_length)d."
+
+msgid "This password is too common."
+msgstr "Iri jambobanga rikoreshwa cyane."
+
+msgid "This password is entirely numeric."
+msgstr "Iri jambobanga rigizwe n’imibare gusa."
+
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "Ijambobanga risa cyane na %(verbose_name)s."
+
+msgid "Remember me"
+msgstr "Nyibuka"
+
+msgid "Forgot password?"
+msgstr "Wibagiwe ijambobanga?"
+
+msgid "Create an account"
+msgstr "Fungura konti"
+
+msgid "New to YTR?"
+msgstr "Ni ubwa mbere ukoresha YTR?"
+
+msgid "Back to homepage"
+msgstr "Subira ku rupapuro rw’ibanze"
+
+msgid "Privacy Policy"
+msgstr "Politiki y’ibanga"
+
+msgid "Terms of Use"
+msgstr "Amabwiriza yo gukoresha"
+
+msgid "Choose language"
+msgstr "Hitamo ururimi"
+
+msgid "Show password"
+msgstr "Erekana ijambobanga"
+
+msgid "Hide password"
+msgstr "Hisha ijambobanga"
+
+msgid "Show"
+msgstr "Erekana"
+
+msgid "Hide"
+msgstr "Hisha"
+
+msgid "Begin your journey."
+msgstr "Tangira urugendo rwawe."
+
+msgid "Be part of a generation revived through prayer, faith and fellowship with the Holy Spirit."
+msgstr "Ba umwe mu rubyiruko rushya binyuze mu isengesho, ukwizera no gusabana na Roho Mutagatifu."
+
+msgid "Full name"
+msgstr "Amazina yose"
+
+msgid "Phone number (optional)"
+msgstr "Nimero ya telefone (si ngombwa)"
+
+msgid "Preferred language"
+msgstr "Ururimi uhitamo"
+
+msgid "I agree to the Privacy Policy and Terms of Use."
+msgstr "Nemeye Politiki y’ibanga n’Amabwiriza yo gukoresha."
+
+msgid "Already have an account?"
+msgstr "Usanzwe ufite konti?"
+
+msgid "Email address or password is incorrect."
+msgstr "Aderesi ya imeri cyangwa ijambobanga si byo."
+
+msgid "Please correct the error below."
+msgstr "Kosora ikosa rikurikira."
+
+msgid "Please correct the errors below."
+msgstr "Kosora amakosa akurikira."
+
+msgid "Too many sign-in attempts. Please try again later."
+msgstr "Wagerageje kwinjira inshuro nyinshi. Ongera ugerageze nyuma."
+
+msgid "Too many sign-up attempts. Please try again later."
+msgstr "Wagerageje kwiyandikisha inshuro nyinshi. Ongera ugerageze nyuma."
+
+msgid "If an account can be created with this email address, you will receive an email with the next steps."
+msgstr "Niba bishoboka gufungura konti ukoresheje iyi aderesi, urahabwa imeri ikubwira intambwe ikurikira."
+
+msgid "Reset your password"
+msgstr "Hindura ijambobanga ryawe"
+
+msgid "Reset your password."
+msgstr "Hindura ijambobanga ryawe."
+
+msgid "Enter your email address and, if an eligible account exists, we’ll send instructions to reset your password."
+msgstr "Andika aderesi ya imeri yawe. Niba hari konti ihari, turakohereza amabwiriza yo guhindura ijambobanga."
+
+msgid "Send reset instructions"
+msgstr "Ohereza amabwiriza yo guhindura"
+
+msgid "Back to sign in"
+msgstr "Subira ku kwinjira"
+
+msgid "Check your email"
+msgstr "Reba imeri yawe"
+
+msgid "Check your inbox."
+msgstr "Reba ubutumwa bwinjiye."
+
+msgid "If an eligible account matches that address, password reset instructions are on their way."
+msgstr "Niba hari konti ihuye n’iyo aderesi, amabwiriza yo guhindura ijambobanga ari mu nzira."
+
+msgid "For your security, this confirmation is the same whether or not an account exists."
+msgstr "Kubera umutekano wawe, ubu butumwa ni bumwe yaba konti ihari cyangwa itahari."
+
+msgid "Choose a new password"
+msgstr "Hitamo ijambobanga rishya"
+
+msgid "Choose a new password."
+msgstr "Hitamo ijambobanga rishya."
+
+msgid "Use a strong password you haven’t used on another site."
+msgstr "Koresha ijambobanga rikomeye utigeze ukoresha ku rundi rubuga."
+
+msgid "This reset link is invalid or has expired. Request a new one to continue."
+msgstr "Iyi link yo guhindura ijambobanga ntiyemewe cyangwa yararengeje igihe. Saba indi kugira ngo ukomeze."
+
+msgid "Save new password"
+msgstr "Bika ijambobanga rishya"
+
+msgid "Request a new link"
+msgstr "Saba indi link"
+
+msgid "Password updated"
+msgstr "Ijambobanga ryahinduwe"
+
+msgid "Password updated."
+msgstr "Ijambobanga ryahinduwe."
+
+msgid "Your password has been changed. You can now sign in with your new password."
+msgstr "Ijambobanga ryawe ryahinduwe. Ushobora kwinjira ukoresheje irishya."
+
+msgid "Google sign-in unavailable"
+msgstr "Kwinjira ukoresheje Google ntibishobotse"
+
+msgid "We couldn’t complete sign-in."
+msgstr "Ntabwo twashoboye kurangiza kwinjira."
+
+msgid "For your security, Google can’t be linked automatically. Sign in to your existing account first, then connect the matching Google account from Account Connections."
+msgstr "Kubera umutekano wawe, Google ntishobora guhuzwa na konti mu buryo bwikora. Banza winjire muri konti yawe, hanyuma uhuze konti ya Google ihuje na yo mu Ahujwe na konti."
+
+msgid "Google sign-in was cancelled or couldn’t be verified. You can try again or sign in with your email."
+msgstr "Kwinjira ukoresheje Google byahagaritswe cyangwa ntibyashoboye kugenzurwa. Ongera ugerageze cyangwa winjire ukoresheje imeri."
+
+msgid "Sign in to connect Google"
+msgstr "Injira kugira ngo uhuze Google"
+
+msgid "Google sign-in cancelled"
+msgstr "Kwinjira ukoresheje Google byahagaritswe"
+
+msgid "No problem."
+msgstr "Nta kibazo."
+
+msgid "Google sign-in was cancelled. You can continue with your email address instead."
+msgstr "Kwinjira ukoresheje Google byahagaritswe. Ushobora gukomeza ukoresheje aderesi ya imeri."
+
+msgid "Complete your Google registration"
+msgstr "Rangiza kwiyandikisha ukoresheje Google"
+
+msgid "Complete your account."
+msgstr "Rangiza gufungura konti yawe."
+
+msgid "Confirm your details and accept the policies to finish creating your YTR member account."
+msgstr "Emeza amakuru yawe kandi wemere amabwiriza kugira ngo urangize gufungura konti y’umunyamuryango wa YTR."
+
+msgid "Account Connections"
+msgstr "Konti zahujwe"
+
+msgid "Connected accounts."
+msgstr "Konti zahujwe."
+
+msgid "Connect a verified Google account that uses the same email address as your YTR account."
+msgstr "Huza konti ya Google igenzuwe ikoresha aderesi ya imeri imwe na konti yawe ya YTR."
+
+msgid "Connected sign-in methods"
+msgstr "Uburyo bwo kwinjira bwahujwe"
+
+msgid "Disconnect selected account"
+msgstr "Kuraho ihuriro rya konti wahisemo"
+
+msgid "No social accounts are connected yet."
+msgstr "Nta konti yo ku mbuga nkoranyambaga irahuzwa."
+
+msgid "Connect Google"
+msgstr "Huza Google"
+
+msgid "Return to your dashboard"
+msgstr "Subira ku rubuga rwawe"
+
+msgid "Continue securely."
+msgstr "Komeza mu buryo bwizewe."
+
+msgid "Continue to Google to complete authentication."
+msgstr "Komeza kuri Google urangize kwemeza umwirondoro."
+
+msgid "Continue"
+msgstr "Komeza"

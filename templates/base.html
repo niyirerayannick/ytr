@@ -1,6 +1,6 @@
-{% load static %}
+{% load i18n static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,7 +23,7 @@
 {% block extra_head %}{% endblock %}
 <link rel="icon" href="{% static 'branding/favicon.ico' %}">
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
 <a href="#main" class="skip-link">Skip to content</a>
 
 {% include "partials/nav.html" %}
@@ -46,9 +46,11 @@
     searchUrl: "{% url 'core:search' %}"
   };
 </script>
+{% block shared_scripts %}
 <script src="{% static 'js/site.js' %}" defer></script>
 <script src="{% static 'js/pwa.js' %}" defer></script>
 {% block extra_body %}{% endblock %}
 <script src="{% static 'js/recurring-devotion.js' %}" defer></script>
+{% endblock %}
 </body>
 </html>

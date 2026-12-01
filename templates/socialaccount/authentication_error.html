@@ -1,0 +1,20 @@
+{% extends "accounts/auth_base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Google sign-in unavailable" %}{% endblock %}
+{% block auth_heading %}{% trans "We couldn’t complete sign-in." %}{% endblock %}
+{% block auth_description %}
+  {% if account_link_required %}
+    {% trans "For your security, Google can’t be linked automatically. Sign in to your existing account first, then connect the matching Google account from Account Connections." %}
+  {% else %}
+    {% trans "Google sign-in was cancelled or couldn’t be verified. You can try again or sign in with your email." %}
+  {% endif %}
+{% endblock %}
+{% block auth_content %}
+  {% if account_link_required %}
+    {% url 'socialaccount_connections' as connections_url %}
+    <a class="auth-submit auth-submit-link" href="{% url 'accounts:login' %}?next={{ connections_url|urlencode }}">{% trans "Sign in to connect Google" %}</a>
+  {% else %}
+    <a class="auth-submit auth-submit-link" href="{% url 'accounts:login' %}">{% trans "Back to sign in" %}</a>
+  {% endif %}
+{% endblock %}

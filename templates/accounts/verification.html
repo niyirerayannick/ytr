@@ -1,0 +1,17 @@
+{% extends "accounts/auth_base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans "Email verification" %}{% endblock %}
+{% block auth_heading %}
+  {% if verified %}{% trans "Your email is verified." %}{% else %}{% trans "Verification link unavailable." %}{% endif %}
+{% endblock %}
+{% block auth_description %}
+  {% if verified %}
+    {% trans "Your account is ready. Sign in to continue your journey." %}
+  {% else %}
+    {% trans "This link may have expired or already been used. Sign in or request a new verification email." %}
+  {% endif %}
+{% endblock %}
+{% block auth_content %}
+  <a class="auth-submit auth-submit-link" href="{% url 'accounts:login' %}">{% trans "Continue to sign in" %}</a>
+{% endblock %}
