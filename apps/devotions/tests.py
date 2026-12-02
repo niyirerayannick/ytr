@@ -1,9 +1,11 @@
 import io
+from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from PIL import Image
+from django.utils import timezone
 
 from apps.core.models import SiteSettings
 
@@ -78,7 +80,7 @@ class DevotionModelTests(TestCase):
 class DevotionListViewTests(TestCase):
     def test_devotion_list_loads(self):
         Devotion.objects.create(
-            date="2024-01-01", verse_ref="Psalm 46:10", is_featured=True,
+            date=timezone.localdate(), verse_ref="Psalm 46:10", is_featured=True,
             verse_text_en="Be still.", verse_text_rw="Ba amahoro.",
             reflection_en="r", reflection_rw="r",
             prayer_en="p", prayer_rw="p",

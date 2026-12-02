@@ -62,6 +62,16 @@ class MorningDevotionStatus:
     event: MassDevotionEvent = MASS_DEVOTION
 
     @property
+    def today_devotion_available(self):
+        from apps.devotions.models import Devotion
+        from django.db.models import Q
+        now = timezone.localtime()
+        return Devotion.objects.filter(
+            status=Devotion.STATUS_PUBLISHED,
+            date=now.date(),
+        ).filter(Q(published_at__isnull=True) | Q(published_at__lte=now)).exists()
+
+    @property
     def seconds_until_next(self):
         return max(0, ceil((self.next_session_start - self.evaluated_at).total_seconds()))
 

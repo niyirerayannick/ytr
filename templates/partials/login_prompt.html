@@ -1,0 +1,12 @@
+{% if not request.user.is_authenticated %}
+<aside class="ytr-login-prompt" id="loginPrompt" hidden aria-labelledby="loginPromptTitle">
+  <div class="ytr-login-prompt-copy">
+    <h2 id="loginPromptTitle">Make your journey personal.</h2>
+    <p>Save your favourite teachings, resume listening and access your personal spiritual library.</p>
+  </div>
+  <div class="ytr-login-prompt-actions">
+    <a class="btn btn-ember" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Sign in or register</a>
+    <button type="button" class="btn-text" id="loginPromptDismiss">Not now</button>
+  </div>
+</aside>
+{% endif %}

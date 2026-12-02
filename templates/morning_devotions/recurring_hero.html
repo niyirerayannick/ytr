@@ -8,7 +8,13 @@
     <br><span class="i18n-en">{{ recurring_devotion.display_start|date:"l, j F" }}</span><span class="i18n-rw">{% include "morning_devotions/date_rw.html" with date=recurring_devotion.display_start only %}</span> &middot; {{ recurring_devotion.display_start|date:"g:i A" }} &ndash; {{ recurring_devotion.display_end|date:"g:i A" }} &middot; {{ recurring_devotion.event.timezone }}
   </p>
   <div class="hero-ctas">
-    <a class="btn btn-ember" href="{% url 'devotions:list' %}"><span class="i18n-en">Read today's devotion</span><span class="i18n-rw">Soma iyubahiro ry'uyu munsi</span></a>
+    <a class="btn btn-ember" href="{% url 'devotions:list' %}">
+      {% if recurring_devotion.today_devotion_available %}
+      <span class="i18n-en">Read today's devotion</span><span class="i18n-rw">Soma igitekerezo cy'uyu munsi</span>
+      {% else %}
+      <span class="i18n-en">Explore devotions</span><span class="i18n-rw">Shakisha ibitekerezo</span>
+      {% endif %}
+    </a>
     {% if recurring_devotion.is_live %}<a class="btn btn-live" data-devotion-join href="{% url 'morning_devotions:join' %}" target="_blank" rel="noopener noreferrer"><span class="i18n-en">Join Mass Devotion</span><span class="i18n-rw">Twifatanye muri Mass Devotion</span></a>
     {% else %}<a class="btn btn-outline-cream" href="{% url 'morning_devotions:list' %}#recurring-schedule">View Schedule</a>{% endif %}
   </div>

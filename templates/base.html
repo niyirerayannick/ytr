@@ -34,6 +34,7 @@
 </main>
 
 {% include "partials/pwa_install.html" %}
+{% include "partials/login_prompt.html" %}
 {% include "partials/footer.html" %}
 {% include "partials/pwa_mobile_nav.html" %}
 
@@ -49,6 +50,7 @@
 {% block shared_scripts %}
 <script src="{% static 'js/site.js' %}" defer></script>
 <script src="{% static 'js/pwa.js' %}" defer></script>
+<script src="{% static 'js/podcast-player.js' %}" defer></script>
 {% block extra_body %}{% endblock %}
 <script src="{% static 'js/recurring-devotion.js' %}" defer></script>
 {% endblock %}

@@ -1,23 +1,23 @@
 {% extends "base.html" %}
 {% load ytr_icons static %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/about-mandate.css' %}">{% endblock %}
-{% block title %}About Chayil Foundation — Youth Time Revival{% endblock %}
-{% block title_rw %}Ibyerekeye Chayil Foundation — Youth Time Revival{% endblock %}
+{% block title %}About Youth Time Revival{% endblock %}
+{% block title_rw %}Ibyerekeye Youth Time Revival{% endblock %}
 
-{% block meta_description %}Discover Chayil Foundation: its vision, mission, story, pillars of prayer, faith and the Holy Spirit, and mandate to the seven mountains.{% endblock %}
-{% block og_description %}Chayil Foundation: building hearts and shaping a generation through the life of God.{% endblock %}
+{% block meta_description %}Discover Youth Time Revival: its vision, mission, pillars of prayer, faith and the Holy Spirit, and mandate to the seven mountains.{% endblock %}
+{% block og_description %}Youth Time Revival: building hearts and shaping a generation through the life of God.{% endblock %}
 
 {% comment %}New Kinyarwanda content is a draft requiring ministry leadership review before production publication.{% endcomment %}
-{% block meta_description_rw %}Menya Chayil Foundation: icyerekezo, intego, amateka, inkingi z’isengesho, kwizera n’Umwuka Wera, n’inshingano ku misozi irindwi.{% endblock %}
-{% block og_description_rw %}Menya Chayil Foundation: icyerekezo, intego, amateka, inkingi z’isengesho, kwizera n’Umwuka Wera, n’inshingano ku misozi irindwi.{% endblock %}
+{% block meta_description_rw %}Menya Youth Time Revival: icyerekezo, intego, inkingi z’isengesho, kwizera n’Umwuka Wera, n’inshingano ku misozi irindwi.{% endblock %}
+{% block og_description_rw %}Menya Youth Time Revival: kubaka imitima no kubaka igisekuru binyuze mu buzima bw’Imana.{% endblock %}
 {% block content %}
 <section id="view-about">
   <div class="section">
     <div class="wrap">
       <div class="section-head">
-        <h2><span class="i18n-en">About Chayil Foundation</span><span class="i18n-rw">Ibyerekeye Chayil Foundation</span></h2>
-        <p class="i18n-en">Chayil Foundation was birthed from the fire of a call to build hearts that become agents of transformation through the fullness of the life of God. It is an altar that shapes a generation called to restore the glory of God in people and bring forth societal transformation.</p>
-        <p class="i18n-rw">Chayil Foundation yavutse mu muriro w’umuhamagaro wo kubaka imitima iba umusemburo w’impinduka binyuze mu kuzura k’ubuzima bw’Imana. Ni igicaniro kibaka igisekuru cyahamagariwe kugarura ubwiza bw’Imana mu bantu no kuzana impinduka mu muryango mugari.</p>
+        <h2><span class="i18n-en">About Youth Time Revival</span><span class="i18n-rw">Ibyerekeye Youth Time Revival</span></h2>
+        <p class="i18n-en">Youth Time Revival is an altar that shapes a generation called to restore the glory of God in people and bring forth societal transformation.</p>
+        <p class="i18n-rw">Youth Time Revival ni igicaniro kibaka igisekuru cyahamagariwe kugarura ubwiza bw’Imana mu bantu no kuzana impinduka mu muryango mugari.</p>
       </div>
       <div class="mv-grid">
         <div class="mv-block">
@@ -36,25 +36,6 @@
     </div>
   </div>
 
-  <div class="section section-night">
-    <div class="wrap">
-      <div class="section-head">
-        <h2><span class="i18n-en">Our Story — Called by the Father</span><span class="i18n-rw">Amateka yacu — Twahamagawe na Data</span></h2>
-        <p class="i18n-en">From receiving the seed to an altar of prayer and a call to revival.</p>
-        <p class="i18n-rw">Kuva mu kwakira imbuto kugera ku gicaniro cy’isengesho n’umuhamagaro w’ububyutse.</p>
-      </div>
-      <div class="timeline">
-        {% for entry in timeline %}
-        <div class="timeline-item">
-          <div class="year">{{ entry.year }}</div>
-          <h3><span class="i18n-en">{{ entry.title_en }}</span><span class="i18n-rw">{{ entry.title_rw }}</span></h3>
-          <p class="i18n-en">{{ entry.body_en }}</p>
-          <p class="i18n-rw kn-text">{{ entry.body_rw }}</p>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-  </div>
 
   <div class="section">
     <div class="wrap">

@@ -26,10 +26,18 @@ class DevotionContentForm(forms.ModelForm):
     class Meta:
         model = Devotion
         fields = [
-            "date", "verse_ref", "verse_text_en", "verse_text_rw",
-            "reflection_en", "reflection_rw", "prayer_en", "prayer_rw",
+            "date", "title_en", "title_rw", "verse_ref",
+            "verse_text_en", "verse_text_rw", "excerpt_en", "excerpt_rw",
+            "reflection_en", "reflection_rw", "full_message_en", "full_message_rw",
+            "prayer_en", "prayer_rw", "preacher", "audio_file", "audio_url",
+            "published_at", "is_featured",
         ]
-        widgets = {"date": forms.DateInput(attrs={"type": "date"})}
+        widgets = {
+            "date": forms.DateInput(attrs={"type": "date"}),
+            "published_at": forms.DateTimeInput(attrs={"type": "datetime-local"}),
+            "full_message_en": forms.Textarea(attrs={"rows": 10}),
+            "full_message_rw": forms.Textarea(attrs={"rows": 10}),
+        }
 
 
 class EpisodeContentForm(forms.ModelForm):

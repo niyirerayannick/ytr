@@ -73,6 +73,39 @@
   var installButton = document.getElementById("pwaInstallButton");
   var installDismiss = document.getElementById("pwaInstallDismiss");
   var DISMISS_DAYS = 14;
+  var loginPrompt = document.getElementById("loginPrompt");
+  var loginDismiss = document.getElementById("loginPromptDismiss");
+  var loginDismissKey = "ytr_login_prompt_dismissed";
+  var visitKey = "ytr_visit_count";
+  var visits = 0;
+
+  try {
+    visits = parseInt(localStorage.getItem(visitKey) || "0", 10) || 0;
+    localStorage.setItem(visitKey, String(visits + 1));
+  } catch (e) {}
+
+  function isReadingOrPlaying() {
+    if (document.querySelector(".journal-reading")) return true;
+    var audio = document.querySelector("audio");
+    return !!(audio && !audio.paused);
+  }
+
+  function canShowLoginPrompt() {
+    if (!loginPrompt || !loginDismiss || dismissedRecently(loginDismissKey)) return false;
+    return visits > 1 && document.visibilityState === "visible";
+  }
+
+  function maybeShowOnePrompt() {
+    if (isReadingOrPlaying()) return;
+    if (isStandalone()) return;
+    if (installCard && !installCard.hidden) return;
+    if (deferredPrompt && canShowLoginPrompt()) return;
+    if (loginPrompt && canShowLoginPrompt()) {
+      window.setTimeout(function () {
+        if (!isReadingOrPlaying() && loginPrompt.hidden) loginPrompt.hidden = false;
+      }, 9000);
+    }
+  }
 
   function dismissedRecently(key) {
     try {
@@ -86,9 +119,13 @@
   window.addEventListener("beforeinstallprompt", function (event) {
     event.preventDefault();
     deferredPrompt = event;
-    if (installCard && !isStandalone() && !dismissedRecently("ytr_pwa_install_dismissed")) {
-      installCard.hidden = false;
-    }
+    window.setTimeout(function () {
+      if (visits < 2 || isReadingOrPlaying() || isStandalone()) return;
+      if (loginPrompt && !loginPrompt.hidden) return;
+      if (installCard && !dismissedRecently("ytr_pwa_install_dismissed")) {
+        installCard.hidden = false;
+      }
+    }, 12000);
   });
 
   if (installButton) {
@@ -105,6 +142,7 @@
   if (installDismiss) {
     installDismiss.addEventListener("click", function () {
       if (installCard) installCard.hidden = true;
+      if (loginPrompt) loginPrompt.hidden = true;
       try {
         localStorage.setItem("ytr_pwa_install_dismissed", String(Date.now()));
       } catch (e) {}
@@ -126,8 +164,11 @@
     return /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !window.MSStream;
   }
 
-  if (iosInstall && isIos() && !isStandalone() && !dismissedRecently("ytr_pwa_ios_dismissed")) {
-    iosInstall.hidden = false;
+  if (visits >= 2 && iosInstall && isIos() && !isStandalone() && !dismissedRecently("ytr_pwa_ios_dismissed")) {
+    window.setTimeout(function () {
+      if (loginPrompt && !loginPrompt.hidden) return;
+      if (!isReadingOrPlaying()) iosInstall.hidden = false;
+    }, 12000);
   }
 
   if (iosDismiss) {
@@ -137,6 +178,21 @@
         localStorage.setItem("ytr_pwa_ios_dismissed", String(Date.now()));
       } catch (e) {}
     });
+  }
+
+  if (loginDismiss) {
+    loginDismiss.addEventListener("click", function () {
+      if (loginPrompt) loginPrompt.hidden = true;
+      try {
+        localStorage.setItem(loginDismissKey, String(Date.now()));
+      } catch (e) {}
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", maybeShowOnePrompt);
+  } else {
+    maybeShowOnePrompt();
   }
 
   /* ---------- MEMBER BOTTOM NAV "MORE" DRAWER ---------- */

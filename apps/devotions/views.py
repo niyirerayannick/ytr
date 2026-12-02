@@ -1,7 +1,9 @@
 from django.core.cache import cache
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 
 from apps.core.models import SiteSettings
 from apps.core.pwa import mark_public_cacheable
@@ -11,10 +13,14 @@ from .models import Devotion
 
 
 def devotion_list(request):
-    published = Devotion.objects.filter(status=Devotion.STATUS_PUBLISHED)
-    today = published.filter(is_featured=True).first() or published.order_by("-date").first()
+    now = timezone.localtime()
+    published = Devotion.objects.filter(
+        status=Devotion.STATUS_PUBLISHED,
+        date=now.date(),
+    ).filter(Q(published_at__isnull=True) | Q(published_at__lte=now))
+    today = published.filter(is_featured=True).first() or published.order_by("-published_at", "-pk").first()
 
-    archive_qs = published.order_by("-date")
+    archive_qs = Devotion.objects.filter(status=Devotion.STATUS_PUBLISHED).order_by("-date")
     if today:
         archive_qs = archive_qs.exclude(pk=today.pk)
 

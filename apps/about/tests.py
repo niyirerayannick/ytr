@@ -31,7 +31,7 @@ class AboutViewTests(TestCase):
             self.assertFalse(item.get("description_en"))
             self.assertFalse(item.get("description_rw"))
         self.assertNotContains(response, "Historical copy")
-        self.assertContains(response, "Chayil Foundation")
+        self.assertContains(response, "Youth Time Revival")
         self.assertNotContains(response, "Kinyarwanda translation draft:")
         mountain.refresh_from_db()
         self.assertEqual(mountain.name_en, "Finance")

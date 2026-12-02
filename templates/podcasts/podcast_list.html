@@ -62,10 +62,25 @@
                 <div class="ep-title"><span class="i18n-en">{{ ep.title_en }}</span><span class="i18n-rw">{{ ep.title_rw }}</span></div>
                 <div class="ep-desc"><span class="i18n-en">{{ ep.description_en }}</span><span class="i18n-rw">{{ ep.description_rw }}</span></div>
                 {% if ep.audio_file or ep.audio_url %}
-                <audio controls preload="metadata" class="ep-player">
+                <article class="ep-player ytr-audio-player" data-audio-id="episode-{{ ep.pk }}" data-audio-title="{{ ep.title_en|escape }}">
+                  <audio preload="metadata" controlsList="nodownload">
                   {% if ep.audio_file %}<source src="{{ ep.audio_file.url }}">{% else %}<source src="{{ ep.audio_url }}">{% endif %}
                   <span class="i18n-en">Your browser does not support audio playback.</span><span class="i18n-rw">Mucukumbuzi yawe ntiyemera kumva amajwi.</span>
-                </audio>
+                  </audio>
+                  <div class="ytr-audio-controls">
+                    <button type="button" class="ytr-audio-toggle" aria-label="Play">Play</button>
+                    <label class="visually-hidden" for="seek-{{ ep.pk }}">Seek</label>
+                    <input id="seek-{{ ep.pk }}" type="range" class="ytr-audio-seek" min="0" max="100" value="0">
+                    <span class="ytr-audio-time">0:00 / 0:00</span>
+                    <label>Speed
+                      <select class="ytr-audio-speed" aria-label="Playback speed">
+                        <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+                      </select>
+                    </label>
+                    <button type="button" class="ytr-audio-save">Save</button>
+                    <button type="button" class="ytr-audio-share">Share</button>
+                  </div>
+                </article>
                 {% endif %}
               </div>
               <span class="ep-dur">{{ ep.duration }}</span>
