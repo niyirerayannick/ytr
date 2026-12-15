@@ -1,0 +1,14 @@
+{% extends "dashboard/admin/_base.html" %}
+{% block title %}Review library resource{% endblock %}
+{% block content %}
+<h1>{{ resource.title_en }}</h1>
+<p class="dash-lede">{% if resource.is_published %}Published{% else %}Awaiting review{% endif %}{% if resource.submitted_by %} · Submitted by {{ resource.submitted_by }}{% endif %}</p>
+{% if resource.cover_image %}<img src="{{ resource.cover_image.url }}" alt="" width="180" height="240" style="object-fit:cover">{% endif %}
+{% if resource.attachment %}<p>Attached: {{ resource.attachment.name }} ({{ resource.attachment.size|filesizeformat }})</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="dash-card">
+  {% csrf_token %}
+  {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="profile-error">{{ error }}</p>{% endfor %}</div>{% endfor %}
+  <button class="btn-sm btn-sm-outline" name="action" value="save" type="submit">Save changes</button>
+</form>
+<form method="post" style="margin-top:16px">{% csrf_token %}{% if resource.is_published %}<button class="btn-sm btn-sm-outline" name="action" value="unpublish" type="submit">Unpublish</button>{% else %}<button class="btn-sm btn-sm-ember" name="action" value="publish" type="submit">Publish approved resource</button>{% endif %}</form>
+{% endblock %}

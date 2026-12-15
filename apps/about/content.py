@@ -4,9 +4,13 @@ Kinyarwanda drafts require ministry leadership approval before publication.
 Keep this presentation copy separate from historical database records.
 """
 
-MISSION_EN = "Build capacity in the place of prayer. Train the whole person and equip them for the Kingdom agenda. Nurture God-given potential, skills and abilities through mentorship and capacity building."
+MISSION_EN = [
+    "Build capacity in the place of prayer.",
+    "Training the person as a whole and equipping them for the Kingdom agenda.",
+    "Nurturing God-given potential, skills and abilities through mentorship and capacity building.",
+]
 MISSION_RW = "Kubaka ubushobozi mu isengesho. Gutoza umuntu mu buryo bwuzuye no kumutegurira umugambi w’Ubwami bw’Imana. Gukuza impano, ubumenyi n’ubushobozi Imana yatanze binyuze mu bujyanama no kongera ubushobozi."
-VISION_EN = "Our vision is a generation revived through embracing the life of God, empowered by fellowship with the Holy Spirit, nurtured and discipled by the truth of Scripture, forged as arrows in the hand of God, envoys of the transformative power of God."
+VISION_EN = "A generation revived through embracing the life of God, empowered by the fellowship of the Holy Spirit, nurtured and discipled by the truth of Scripture, forged as arrows in the hand of God, and envoys of the transformative power of God."
 VISION_RW = "Icyerekezo cyacu ni igisekuru cy’ububyutse cyakira ubuzima bw’Imana, gihabwa imbaraga no gusabana n’Umwuka Wera, kirerwa kandi kigatozwa kuba abigishwa n’ukuri kw’Ibyanditswe Byera, kigatunganywa nk’imyambi mu kuboko kw’Imana, kikaba intumwa z’imbaraga z’Imana zihindura ubuzima."
 
 TIMELINE = [
@@ -35,7 +39,13 @@ MOUNTAINS = [
     {"name_en": "Entertainment", "name_rw": "Imyidagaduro", "icon": "mask", "description_en": "To put on display the life of God and all wisdom hidden in Christ through arts and singing.", "description_rw": "Kugaragaza ubuzima bw’Imana n’ubwenge bwose buhishwe muri Kristo binyuze mu buhanzi no kuririmba."},
     {"name_en": "Education", "name_rw": "Uburezi", "icon": "cap", "description_en": "Training people to grow in the wisdom and the ways of the Kingdom of God in excellence.", "description_rw": "Gutoza abantu gukura mu bwenge no mu nzira z’Ubwami bw’Imana, babikorana ubuhanga buhebuje."},
     {"name_en": "Health", "name_rw": "Ubuzima", "icon": "heart", "description_en": "To display the physical manifestation of the life of God.", "description_rw": "Kugaragaza mu buryo bufatika ubuzima bw’Imana."},
-    {"name_en": "Family", "name_rw": "Umuryango", "icon": "mountain"},
-    {"name_en": "Religion", "name_rw": "Iyobokamana", "icon": "mountain"},
-    {"name_en": "Business", "name_rw": "Ubucuruzi", "icon": "mountain"},
+    {"name_en": "Family", "name_rw": "Umuryango", "icon": "mountain",
+     "description_en": "Restoring godly foundations for strong marriages, homes and generations.",
+     "description_rw": "Gusana intangiriro ya kimana ku miryango ikomeye, ingo n’ibisekuruza."},
+    {"name_en": "Religion", "name_rw": "Iyobokamana", "icon": "mountain",
+     "description_en": "Making disciples who carry authentic faith and reveal the life of God.",
+     "description_rw": "Guhindura abigishwa bafite ukwizera nyakuri no kugaragaza ubuzima bw’Imana."},
+    {"name_en": "Business", "name_rw": "Ubucuruzi", "icon": "mountain",
+     "description_en": "Building Kingdom enterprises marked by integrity, excellence and service.",
+     "description_rw": "Kubaka imishinga y’Ubwami irangwa n’integrite, ubuhanga buhebuje n’ugukorera."},
 ]

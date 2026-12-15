@@ -4,6 +4,7 @@ from django.utils.text import slugify
 
 from apps.core.icons import ICON_CHOICES
 from apps.core.models import ReviewableContent
+from apps.core.uploads import validate_image_upload
 
 
 class Author(models.Model):
@@ -64,7 +65,7 @@ class Article(ReviewableContent):
     author = models.ForeignKey(Author, on_delete=models.SET_NULL, null=True, blank=True, related_name="articles")
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True, related_name="articles")
 
-    cover_image = models.ImageField(upload_to="articles/", blank=True, null=True)
+    cover_image = models.ImageField(upload_to="articles/", blank=True, null=True, validators=[validate_image_upload])
     icon = models.CharField(max_length=30, choices=ICON_CHOICES, default="flame")
     color = models.CharField(max_length=20, default="#241A3D", help_text="Hex color used behind the icon when there is no cover image.")
 

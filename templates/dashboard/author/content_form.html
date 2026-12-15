@@ -4,6 +4,7 @@
 {% block content %}
 <h1>{% if object %}Edit {{ label }}{% else %}New {{ label }}{% endif %}</h1>
 {% if object %}
+<p><a href="{% url 'dashboard:content_preview' content_type=content_type pk=object.pk %}">Preview content</a></p>
 <p class="dash-lede">
   Status: <span class="badge badge-{{ object.status }}">{{ object.get_status_display }}</span>
   {% if object.status == "rejected" and object.review_note %}

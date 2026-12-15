@@ -1,0 +1,8 @@
+{% extends "dashboard/admin/_base.html" %}
+{% block title %}Library review{% endblock %}
+{% block content %}
+<h1>Library resources</h1>
+<p class="dash-lede">Review ministry resources and publish approved files or links.</p>
+<p><a class="btn-sm btn-sm-ember" href="{% url 'dashboard:author_library_create' %}">Add resource</a></p>
+{% if resources %}<ul class="dash-card">{% for resource in resources %}<li><a href="{% url 'dashboard:admin_library_edit' pk=resource.pk %}">{{ resource.title_en }}</a> · {% if resource.is_published %}Published{% else %}Awaiting review{% endif %}{% if resource.submitted_by %} · {{ resource.submitted_by }}{% endif %}</li>{% endfor %}</ul>{% else %}<p class="dash-empty">No resources submitted.</p>{% endif %}
+{% endblock %}

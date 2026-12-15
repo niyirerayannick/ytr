@@ -1,9 +1,78 @@
 /* About mandate only: all colors and type inherit the existing YTR identity. */
+.mission-vision-section {
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--dawn) 12%, transparent), transparent 38%);
+}
+
+.mission-vision-section .mv-section-heading {
+  max-width: 760px;
+  margin: 0 auto clamp(28px, 4vw, 44px);
+  text-align: center;
+}
+
+.mission-vision-section .mv-section-heading p {
+  max-width: 620px;
+  margin-inline: auto;
+  line-height: 1.75;
+}
+
+.mission-vision-section .mv-grid {
+  max-width: 980px;
+  margin: 0 auto;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.mission-vision-section .mv-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+  padding: clamp(28px, 4vw, 42px);
+  border: 1px solid color-mix(in srgb, var(--line) 88%, var(--dawn));
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 16px 42px rgb(58 39 24 / 0.08);
+}
+
+.mission-vision-section .mv-card .tag {
+  margin-bottom: 12px;
+}
+
+.mission-vision-section .mv-card h3 {
+  margin-bottom: 18px;
+}
+
+.mission-vision-section .mv-card ul {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.mission-vision-section .mv-card ul li + li {
+  margin-top: 8px;
+}
+
+.mission-vision-section .mv-card p {
+  line-height: 1.75;
+}
+
 #seven-mountains {
   position: relative;
   isolation: isolate;
   overflow: clip;
-  padding-block: clamp(64px, 7vw, 104px);
+  padding-block: clamp(40px, 5vw, 64px);
+}
+
+#seven-mountains { background: #fff; color: var(--ink); }
+
+#seven-mountains .mandate-inner {
+  padding: clamp(28px, 4vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 18px 44px rgb(58 39 24 / 0.07);
 }
 
 #seven-mountains .mandate-landscape {
@@ -48,8 +117,8 @@
   min-width: 0;
   min-height: 280px;
   padding: clamp(24px, 2.2vw, 32px);
-  background: color-mix(in srgb, var(--night) 84%, var(--ember));
-  border: 1px solid color-mix(in srgb, var(--dawn) 18%, transparent);
+  background: #fff;
+  border: 1px solid var(--line);
   border-radius: 20px;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.07);
   transition: transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease, background-color 240ms ease;
@@ -74,15 +143,15 @@
   flex: 0 0 52px;
   height: 52px;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--dawn) 9%, transparent);
-  border: 1px solid color-mix(in srgb, var(--dawn) 15%, transparent);
-  color: var(--dawn);
+  background: color-mix(in srgb, var(--dawn) 12%, #fff);
+  border: 1px solid color-mix(in srgb, var(--dawn) 24%, var(--line));
+  color: var(--color-brand);
 }
 
 #seven-mountains .mandate-icon svg { width: 27px; height: 27px; stroke-width: 1.6; }
 
 #seven-mountains .mandate-number {
-  color: color-mix(in srgb, var(--dawn) 68%, var(--cream-ink));
+  color: var(--color-brand);
   font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -93,7 +162,7 @@
   margin: 0 0 14px;
   font-size: 1.25rem;
   line-height: 1.35;
-  color: var(--cream-ink);
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 
@@ -101,7 +170,7 @@
   margin: 0;
   font-size: 0.94rem;
   line-height: 1.8;
-  color: color-mix(in srgb, var(--cream-ink) 78%, transparent);
+  color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
 
@@ -109,7 +178,7 @@
   #seven-mountains .mandate-card:hover {
     transform: translateY(-5px);
     border-color: color-mix(in srgb, var(--dawn) 70%, transparent);
-    background: color-mix(in srgb, var(--night) 77%, var(--ember));
+    background: #fff;
     box-shadow: 0 18px 36px rgb(0 0 0 / 0.17);
   }
 }
@@ -121,6 +190,9 @@
 }
 
 @media (max-width: 600px) {
+  .mission-vision-section .mv-grid { grid-template-columns: 1fr; }
+  .mission-vision-section .mv-card { min-height: 0; }
+  #seven-mountains .mandate-inner { padding: 18px; border-radius: 18px; }
   #seven-mountains .mandate-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   #seven-mountains .mandate-card { min-height: 240px; padding: 28px; }
 }

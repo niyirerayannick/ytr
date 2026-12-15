@@ -14,6 +14,13 @@ class NewsletterSubscriber(models.Model):
 
 
 class ContactMessage(models.Model):
+    SUBJECT_CHOICES = [
+        ("general", "General enquiry"), ("prayer", "Prayer request"),
+        ("resources", "Ministry resources"), ("testimony", "Testimony"),
+        ("partnership", "Partnership"), ("support", "Technical support"),
+    ]
+    subject = models.CharField(max_length=20, choices=SUBJECT_CHOICES, default="general")
+    phone = models.CharField(max_length=40, blank=True)
     name = models.CharField(max_length=150)
     email = models.EmailField()
     message = models.TextField()

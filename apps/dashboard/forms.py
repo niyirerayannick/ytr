@@ -5,6 +5,7 @@ from apps.articles.models import Article
 from apps.devotions.models import Devotion
 from apps.podcasts.models import Episode
 from apps.videos.models import Video
+from apps.library.models import Book
 
 
 class ArticleContentForm(forms.ModelForm):
@@ -45,14 +46,25 @@ class EpisodeContentForm(forms.ModelForm):
         model = Episode
         fields = [
             "series", "title_en", "title_rw", "description_en", "description_rw",
-            "duration", "audio_url", "audio_file", "order",
+            "speaker", "duration", "recording_date", "source_url",
+            "cover_image", "audio_url", "audio_file", "order",
         ]
+        widgets = {"recording_date": forms.DateInput(attrs={"type": "date"})}
 
 
 class VideoContentForm(forms.ModelForm):
     class Meta:
         model = Video
         fields = ["series", "title_en", "title_rw", "youtube_url", "order"]
+
+
+class LibraryResourceForm(forms.ModelForm):
+    class Meta:
+        model = Book
+        fields = [
+            "title_en", "title_rw", "author", "description_en", "description_rw",
+            "category", "resource_type", "cover_image", "attachment", "external_link",
+        ]
 
 
 # Shared registry so admin review views and author create/edit views can both

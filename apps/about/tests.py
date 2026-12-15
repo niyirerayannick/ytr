@@ -28,8 +28,8 @@ class AboutViewTests(TestCase):
             ["Politics", "Entertainment", "Education", "Health", "Family", "Religion", "Business"],
         )
         for item in response.context["mountains"][-3:]:
-            self.assertFalse(item.get("description_en"))
-            self.assertFalse(item.get("description_rw"))
+            self.assertTrue(item.get("description_en"))
+            self.assertTrue(item.get("description_rw"))
         self.assertNotContains(response, "Historical copy")
         self.assertContains(response, "Youth Time Revival")
         self.assertNotContains(response, "Kinyarwanda translation draft:")

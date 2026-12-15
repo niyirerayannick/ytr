@@ -4,7 +4,7 @@ const fs = require('fs');
 
 test.use({ serviceWorkers: 'block' });
 test.beforeAll(() => {
-  const python = process.env.YTR_PYTHON || (process.platform === 'win32' ? 'venv/Scripts/python.exe' : 'venv/bin/python');
+  const python = process.env.YTR_PYTHON || 'python';
   execFileSync(python, ['manage.py', 'shell', '-c', "from pathlib import Path; exec(Path('scripts/render-recurring-qa.py').read_text())"], { stdio: 'pipe' });
 });
 

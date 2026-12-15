@@ -4,11 +4,12 @@ from .models import ContactMessage, NewsletterSubscriber
 
 
 class ContactMessageForm(forms.ModelForm):
+    subject = forms.ChoiceField(choices=ContactMessage.SUBJECT_CHOICES, required=False, initial="general")
     website = forms.CharField(required=False, widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "off"}))
 
     class Meta:
         model = ContactMessage
-        fields = ["name", "email", "message"]
+        fields = ["subject", "name", "email", "phone", "message"]
         widgets = {
             "name": forms.TextInput(attrs={"required": True}),
             "email": forms.EmailInput(attrs={"required": True}),
@@ -19,6 +20,9 @@ class ContactMessageForm(forms.ModelForm):
         if self.cleaned_data["website"]:
             raise forms.ValidationError("We could not process this submission. Please try again.")
         return ""
+
+    def clean_subject(self):
+        return self.cleaned_data.get("subject") or "general"
 
 
 class NewsletterSubscriberForm(forms.ModelForm):

@@ -14,7 +14,6 @@
       <li><a href="{% url 'articles:list' %}" class="{% if 'articles' in request.resolver_match.namespace %}active{% endif %}"><span class="i18n-en">Articles</span><span class="i18n-rw">Ibyanditswe</span></a></li>
       <li><a href="{% url 'devotions:list' %}" class="{% if 'devotions' in request.resolver_match.namespace %}active{% endif %}"><span class="i18n-en">Devotions</span><span class="i18n-rw">Ibitekerezo</span></a></li>
       <li><a href="{% url 'podcasts:list' %}" class="{% if 'podcasts' in request.resolver_match.namespace %}active{% endif %}"><span class="i18n-en">Podcasts</span><span class="i18n-rw">Podcast</span></a></li>
-      <li><a href="{% url 'videos:list' %}" class="{% if 'videos' in request.resolver_match.namespace %}active{% endif %}"><span class="i18n-en">Videos</span><span class="i18n-rw">Videwo</span></a></li>
       <li><a href="{% url 'library:list' %}" class="{% if 'library' in request.resolver_match.namespace %}active{% endif %}"><span class="i18n-en">Library</span><span class="i18n-rw">Isomero</span></a></li>
       <li><a href="{% url 'faq:list' %}" class="{% if 'faq' in request.resolver_match.namespace %}active{% endif %}"><span class="i18n-en">FAQ</span><span class="i18n-rw">Ibibazo</span></a></li>
       <li><a href="{% url 'engagement:contact' %}" class="{% if 'engagement' in request.resolver_match.namespace %}active{% endif %}"><span class="i18n-en">Contact</span><span class="i18n-rw">Twandikire</span></a></li>

@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import Http404, JsonResponse
@@ -25,12 +25,14 @@ from apps.core.models import Gathering
 from apps.devotions.models import Devotion
 from apps.engagement.models import ContactMessage, NewsletterSubscriber
 from apps.podcasts.models import Episode
+from apps.library.models import Book
 from apps.videos.models import Video
 
 from . import services
 from .access import role_required
 from .forms import (
     CONTENT_REGISTRY,
+    LibraryResourceForm,
     PrayerRequestForm,
     RejectContentForm,
     TestimonyForm,
@@ -301,6 +303,36 @@ def contact_messages_list(request):
     return render(request, "dashboard/admin/messages.html", {"contact_messages": ContactMessage.objects.all()})
 
 
+@never_cache
+@role_required(Profile.ROLE_ADMIN)
+def admin_library(request):
+    return render(request, "dashboard/admin/library.html", {"resources": Book.objects.order_by("-created_at")})
+
+
+@never_cache
+@role_required(Profile.ROLE_ADMIN)
+def admin_library_edit(request, pk):
+    resource = get_object_or_404(Book, pk=pk)
+    form = LibraryResourceForm(request.POST or None, request.FILES or None, instance=resource)
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "save" and form.is_valid():
+            form.save()
+            messages.success(request, "Resource saved.")
+            return redirect("dashboard:admin_library_edit", pk=pk)
+        if action in ("publish", "unpublish"):
+            resource.is_published = action == "publish"
+            try:
+                resource.full_clean()
+            except ValidationError as error:
+                messages.error(request, str(error))
+            else:
+                resource.save(update_fields=["is_published"])
+                messages.success(request, "Publication status updated.")
+            return redirect("dashboard:admin_library_edit", pk=pk)
+    return render(request, "dashboard/admin/library_form.html", {"form": form, "resource": resource})
+
+
 # ------------------------------------------------------------------------ author
 @role_required(Profile.ROLE_AUTHOR)
 def author_dashboard(request):
@@ -309,7 +341,34 @@ def author_dashboard(request):
         for obj in entry["model"].objects.filter(submitted_by=request.user):
             items.append({"type": content_type, "label": entry["label"], "obj": obj})
     items.sort(key=lambda i: i["obj"].updated_at, reverse=True)
-    return render(request, "dashboard/author/home.html", {"items": items})
+    return render(request, "dashboard/author/home.html", {
+        "items": items,
+        "library_items": Book.objects.filter(submitted_by=request.user).order_by("-created_at"),
+    })
+
+
+@role_required(Profile.ROLE_AUTHOR, Profile.ROLE_ADMIN)
+def author_library_create(request):
+    form = LibraryResourceForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        resource = form.save(commit=False)
+        resource.submitted_by = request.user
+        resource.is_published = False
+        resource.save()
+        messages.success(request, "Resource saved for administrator review.")
+        return redirect("dashboard:author_library_edit", pk=resource.pk)
+    return render(request, "dashboard/author/library_form.html", {"form": form})
+
+
+@role_required(Profile.ROLE_AUTHOR, Profile.ROLE_ADMIN)
+def author_library_edit(request, pk):
+    resource = get_object_or_404(Book, pk=pk, submitted_by=request.user, is_published=False)
+    form = LibraryResourceForm(request.POST or None, request.FILES or None, instance=resource)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Resource updated for administrator review.")
+        return redirect("dashboard:author_library_edit", pk=resource.pk)
+    return render(request, "dashboard/author/library_form.html", {"form": form, "resource": resource})
 
 
 @role_required(Profile.ROLE_AUTHOR, Profile.ROLE_ADMIN)
@@ -368,6 +427,22 @@ def author_content_submit(request, content_type, pk):
             messages.success(request, f"{entry['label']} submitted for review.")
         return redirect("dashboard:home")
     raise Http404
+
+
+@never_cache
+@role_required(Profile.ROLE_AUTHOR, Profile.ROLE_ADMIN)
+def content_preview(request, content_type, pk):
+    entry = CONTENT_REGISTRY.get(content_type)
+    if not entry:
+        raise Http404
+    obj = get_object_or_404(entry["model"], pk=pk)
+    if not has_portal_role(request.user, Profile.ROLE_ADMIN) and obj.submitted_by_id != request.user.pk:
+        raise Http404
+    response = render(request, "dashboard/content_preview.html", {
+        "object": obj, "content_type": content_type, "label": entry["label"],
+    })
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 # ------------------------------------------------------------------------ member

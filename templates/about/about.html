@@ -12,26 +12,26 @@
 {% block og_description_rw %}Menya Youth Time Revival: kubaka imitima no kubaka igisekuru binyuze mu buzima bw’Imana.{% endblock %}
 {% block content %}
 <section id="view-about">
-  <div class="section">
+  <div class="section mission-vision-section">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head mv-section-heading">
         <h2><span class="i18n-en">About Youth Time Revival</span><span class="i18n-rw">Ibyerekeye Youth Time Revival</span></h2>
         <p class="i18n-en">Youth Time Revival is an altar that shapes a generation called to restore the glory of God in people and bring forth societal transformation.</p>
         <p class="i18n-rw">Youth Time Revival ni igicaniro kibaka igisekuru cyahamagariwe kugarura ubwiza bw’Imana mu bantu no kuzana impinduka mu muryango mugari.</p>
       </div>
-      <div class="mv-grid">
-        <div class="mv-block">
+      <div class="mv-grid" aria-label="Mission and vision">
+        <article class="mv-block mv-card">
           <div class="tag i18n-en">MISSION</div><div class="tag i18n-rw">INTEGO</div>
           <h3><span class="i18n-en">Our mission</span><span class="i18n-rw">Intego yacu</span></h3>
-          <p class="i18n-en">{{ mission_en }}</p>
+          <ul class="i18n-en">{% for statement in mission_en %}<li>{{ statement }}</li>{% endfor %}</ul>
           <p class="i18n-rw">{{ mission_rw }}</p>
-        </div>
-        <div class="mv-block">
+        </article>
+        <article class="mv-block mv-card">
           <div class="tag i18n-en">VISION</div><div class="tag i18n-rw">ICYEREKEZO</div>
           <h3><span class="i18n-en">Our vision</span><span class="i18n-rw">Icyerekezo cyacu</span></h3>
           <p class="i18n-en">{{ vision_en }}</p>
           <p class="i18n-rw">{{ vision_rw }}</p>
-        </div>
+        </article>
       </div>
     </div>
   </div>
@@ -54,10 +54,6 @@
   </div>
 
   <section id="seven-mountains" class="section section-night mandate-section" aria-labelledby="mandate-heading">
-    <svg class="mandate-landscape" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true" focusable="false">
-      <path d="M-160 630 185 170 485 590 770 250 1150 700M75 700 485 110 865 660 1180 180 1560 700" />
-      <path d="m111 270 74-100 72 101 30-27m109-5 89-129 94 137 38-34m480 75 83-108 85 121 35-24" />
-    </svg>
     <div class="wrap mandate-inner">
       <div class="section-head mandate-heading">
         <h2 id="mandate-heading"><span class="i18n-en">Our Mandate — The Seven Mountains</span><span class="i18n-rw">Inshingano zacu — Imisozi irindwi</span></h2>

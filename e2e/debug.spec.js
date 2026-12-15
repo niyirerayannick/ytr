@@ -1,6 +1,9 @@
 const { test, expect } = require("playwright/test");
 
 test("debug controller + header", async ({ page, request }) => {
+  await page.addInitScript(() => window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js');
+  }));
   await page.addInitScript(() => {
     window.__swDebug = [];
     navigator.serviceWorker.addEventListener("message", (e) => {

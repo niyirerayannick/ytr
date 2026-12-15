@@ -4,6 +4,8 @@
 {% block content %}
 <h1>My content</h1>
 <p class="dash-lede">Draft, submit, and track your articles, devotions, episodes, and videos.</p>
+<p><a class="btn-sm btn-sm-outline" href="{% url 'dashboard:author_library_create' %}">Add library resource</a></p>
+{% if library_items %}<div class="dash-card"><h2>Library submissions</h2><ul>{% for resource in library_items %}<li>{{ resource.title_en }} · {% if resource.is_published %}Published{% else %}Awaiting review · <a href="{% url 'dashboard:author_library_edit' pk=resource.pk %}">Edit</a>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
 
 {% if items %}
 <table class="dash-table hidden lg:table">

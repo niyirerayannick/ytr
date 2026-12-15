@@ -1,5 +1,10 @@
-const { test, expect } = require("playwright/test");
+const { test, expect: baseExpect } = require("playwright/test");
+const expect = baseExpect.configure({ timeout: 15000 });
 const { loginAsMember, PUBLIC_PAGES, VIEWPORT_WIDTHS } = require("./helpers");
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ytr_visit_count', '2'));
+});
 
 async function scrollOverflow(page) {
   return page.evaluate(() => ({

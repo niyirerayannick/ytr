@@ -3,7 +3,7 @@ from django.utils.text import slugify
 
 from apps.core.icons import ICON_CHOICES
 from apps.core.models import ReviewableContent
-from apps.core.uploads import validate_audio_upload
+from apps.core.uploads import validate_audio_upload, validate_image_upload
 
 
 class PodcastSeries(models.Model):
@@ -16,7 +16,7 @@ class PodcastSeries(models.Model):
     description_en = models.TextField(blank=True)
     description_rw = models.TextField(blank=True)
 
-    cover_image = models.ImageField(upload_to="podcasts/", blank=True, null=True)
+    cover_image = models.ImageField(upload_to="podcasts/", blank=True, null=True, validators=[validate_image_upload])
     icon = models.CharField(max_length=30, choices=ICON_CHOICES, default="mic")
     color = models.CharField(max_length=20, default="#E4572E")
 
@@ -48,6 +48,10 @@ class PodcastSeries(models.Model):
 
 
 class Episode(ReviewableContent):
+    cover_image = models.ImageField(upload_to="episodes/covers/", blank=True, null=True, validators=[validate_image_upload])
+    speaker = models.CharField(max_length=150, blank=True)
+    source_url = models.URLField(blank=True, help_text="Approved original recording URL for media preparation")
+    recording_date = models.DateField(blank=True, null=True)
     series = models.ForeignKey(PodcastSeries, on_delete=models.CASCADE, related_name="episodes")
 
     title_en = models.CharField(max_length=200)

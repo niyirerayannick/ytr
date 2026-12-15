@@ -51,6 +51,13 @@
             {% if site_settings.youtube_url %}<a href="{{ site_settings.youtube_url }}" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l6 3-6 3z" fill="currentColor" stroke="none"/></svg></a>{% endif %}
             {% if site_settings.tiktok_url %}<a href="{{ site_settings.tiktok_url }}" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 3v9.5a3.5 3.5 0 1 1-3-3.46"/><path d="M15 3c.3 2 1.8 3.5 4 3.8"/></svg></a>{% endif %}
           </div>
+          <aside class="contact-invitation">
+            <h3>Pray with us</h3>
+            <p>Join Mass Devotion every Tuesday and Friday, 5:00–6:20 AM Central Africa Time.</p>
+            <a href="{% url 'morning_devotions:list' %}">Explore Mass Devotion</a>
+            <p>Need prayer for something personal? <a href="{% url 'dashboard:new_prayer_request' %}">Send a prayer request</a>.</p>
+            <p>Looking for a quick answer? <a href="{% url 'faq:list' %}">Read our frequently asked questions</a>.</p>
+          </aside>
 
           <div style="margin-top:36px; border-top:1px solid var(--line); padding-top:28px">
             <h4 style="font-size:1.05rem; margin-bottom:8px"><span class="i18n-en">Subscribe for updates</span><span class="i18n-rw">Iyandikishe kugira ngo umenyeshwe</span></h4>
@@ -73,6 +80,7 @@
           {% csrf_token %}
           <input type="hidden" name="form_type" value="contact">
           <div class="honeypot" aria-hidden="true"><label for="contact-website">Leave this field empty</label><input id="contact-website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
+          <div class="form-field"><label for="cf-subject">How can we help?</label><select id="cf-subject" name="subject" required>{% for value, label in contact_form.fields.subject.choices %}<option value="{{ value }}" {% if contact_form.subject.value == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
           <div class="form-field">
             <label for="cf-name"><span class="i18n-en">Name</span><span class="i18n-rw">Izina</span></label>
             <input type="text" id="cf-name" name="name" required value="{{ contact_form.name.value|default:'' }}">
@@ -81,6 +89,7 @@
             <label for="cf-email"><span class="i18n-en">Email</span><span class="i18n-rw">Email</span></label>
             <input type="email" id="cf-email" name="email" required value="{{ contact_form.email.value|default:'' }}">
           </div>
+          <div class="form-field"><label for="cf-phone">Telephone <span class="optional">(optional)</span></label><input type="tel" id="cf-phone" name="phone" value="{{ contact_form.phone.value|default:'' }}"></div>
           <div class="form-field">
             <label for="cf-msg"><span class="i18n-en">Message</span><span class="i18n-rw">Ubutumwa</span></label>
             <textarea id="cf-msg" name="message" required>{{ contact_form.message.value|default:'' }}</textarea>

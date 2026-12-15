@@ -1,0 +1,17 @@
+{% extends "dashboard/author/_base.html" %}
+{% block title %}Library resource{% endblock %}
+{% block content %}
+<h1>{% if resource %}Edit library resource{% else %}New library resource{% endif %}</h1>
+<p class="dash-lede">Upload an approved ministry resource. An administrator reviews it before it appears in the public Library.</p>
+{% if resource %}<p>Status: Awaiting administrator review</p><div class="dash-card"><h2>Preview</h2>{% if resource.cover_image %}<img src="{{ resource.cover_image.url }}" alt="" width="180" height="240" style="object-fit:cover">{% endif %}<h3>{{ resource.title_en }}</h3><p>{{ resource.author }}</p><p>{{ resource.description_en }}</p>{% if resource.attachment %}<p>Attached: {{ resource.attachment.name }} ({{ resource.attachment.size|filesizeformat }})</p>{% endif %}</div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="dash-card">
+  {% csrf_token %}
+  {% for field in form %}
+  <div class="form-field">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+    {% for error in field.errors %}<p class="profile-error">{{ error }}</p>{% endfor %}
+  </div>
+  {% endfor %}
+  <div class="dash-actions"><button class="btn-sm btn-sm-ember" type="submit">Save for review</button></div>
+</form>
+{% endblock %}

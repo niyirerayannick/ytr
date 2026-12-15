@@ -44,22 +44,19 @@
             <div class="pod-badges">
               {% if series.spotify_url %}
                 <a class="pod-badge" href="{{ series.spotify_url }}" target="_blank" rel="noopener"><span class="i18n-en">Listen on Spotify</span><span class="i18n-rw">Umva kuri Spotify</span></a>
-              {% else %}
-                <span class="pod-badge"><span class="i18n-en">Coming to Spotify</span><span class="i18n-rw">Kizaza kuri Spotify</span></span>
               {% endif %}
               {% if series.apple_url %}
                 <a class="pod-badge" href="{{ series.apple_url }}" target="_blank" rel="noopener"><span class="i18n-en">Listen on Apple Podcasts</span><span class="i18n-rw">Umva kuri Apple Podcasts</span></a>
-              {% else %}
-                <span class="pod-badge"><span class="i18n-en">Coming to Apple Podcasts</span><span class="i18n-rw">Kizaza kuri Apple Podcasts</span></span>
               {% endif %}
             </div>
           </div>
           <ul class="ep-list">
             {% for ep in series.published_episodes %}
             <li class="ep-item">
-              <span class="ep-num">{{ forloop.counter|stringformat:"02d" }}</span>
+              <span class="ep-thumb" aria-hidden="true">{% if ep.cover_image %}<img src="{{ ep.cover_image.url }}" alt="">{% elif series.cover_image %}<img src="{{ series.cover_image.url }}" alt="">{% else %}♪{% endif %}</span>
               <div>
                 <div class="ep-title"><span class="i18n-en">{{ ep.title_en }}</span><span class="i18n-rw">{{ ep.title_rw }}</span></div>
+                <div class="ep-meta">{{ series.title_en }}{% if ep.speaker %} · {{ ep.speaker }}{% endif %}{% if ep.published_at %} · {{ ep.published_at|date:"j M Y" }}{% endif %}</div>
                 <div class="ep-desc"><span class="i18n-en">{{ ep.description_en }}</span><span class="i18n-rw">{{ ep.description_rw }}</span></div>
                 {% if ep.audio_file or ep.audio_url %}
                 <article class="ep-player ytr-audio-player" data-audio-id="episode-{{ ep.pk }}" data-audio-title="{{ ep.title_en|escape }}">
@@ -68,17 +65,20 @@
                   <span class="i18n-en">Your browser does not support audio playback.</span><span class="i18n-rw">Mucukumbuzi yawe ntiyemera kumva amajwi.</span>
                   </audio>
                   <div class="ytr-audio-controls">
-                    <button type="button" class="ytr-audio-toggle" aria-label="Play">Play</button>
+                    <button type="button" class="ytr-audio-toggle" aria-label="Play" title="Play">▶</button>
+                    <button type="button" class="ytr-audio-back" aria-label="Seek backward 15 seconds" title="Back 15 seconds">↶</button>
                     <label class="visually-hidden" for="seek-{{ ep.pk }}">Seek</label>
                     <input id="seek-{{ ep.pk }}" type="range" class="ytr-audio-seek" min="0" max="100" value="0">
                     <span class="ytr-audio-time">0:00 / 0:00</span>
-                    <label>Speed
+                    <button type="button" class="ytr-audio-forward" aria-label="Seek forward 15 seconds" title="Forward 15 seconds">↷</button>
+                    <label class="ytr-volume"><span class="visually-hidden">Volume</span><span aria-hidden="true">◖</span><input type="range" class="ytr-audio-volume" min="0" max="1" step="0.05" value="1" aria-label="Volume" title="Volume"></label>
+                    <label><span class="visually-hidden">Speed</span>
                       <select class="ytr-audio-speed" aria-label="Playback speed">
                         <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
                       </select>
                     </label>
-                    <button type="button" class="ytr-audio-save">Save</button>
-                    <button type="button" class="ytr-audio-share">Share</button>
+                    <button type="button" class="ytr-audio-save" aria-label="Save episode" title="Save episode">☆</button>
+                    <button type="button" class="ytr-audio-share" aria-label="Share episode" title="Share episode">↗</button>
                   </div>
                 </article>
                 {% endif %}

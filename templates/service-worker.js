@@ -3,8 +3,8 @@
    URLs stay correct after collectstatic, and so the file can be served from
    "/" with a scope covering the whole origin. Do not link to this file as a
    static asset — it is only reachable at /service-worker.js. */
-const SHELL_CACHE = "ytr-shell-v3";
-const PAGE_CACHE = "ytr-public-pages-v3";
+const SHELL_CACHE = "ytr-shell-v4";
+const PAGE_CACHE = "ytr-public-pages-v4";
 const MAX_PUBLIC_PAGES = 24;
 const SHELL_URLS = [
   "{% static 'branding/ytr-logo-small.png' %}",

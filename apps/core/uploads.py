@@ -31,3 +31,11 @@ def validate_video_upload(upload):
         upload, extensions={".mp4", ".webm"}, mime_types={"video/mp4", "video/webm"},
         max_bytes=100 * 1024 * 1024, label="video",
     )
+
+
+def validate_image_upload(upload):
+    validate_uploaded_media(
+        upload, extensions={".jpg", ".jpeg", ".png", ".webp"},
+        mime_types={"image/jpeg", "image/png", "image/webp"},
+        max_bytes=10 * 1024 * 1024, label="image",
+    )

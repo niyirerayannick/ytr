@@ -47,10 +47,11 @@ def contact(request):
             if contact_form.is_valid():
                 contact_message = contact_form.save()
                 send_mail(
-                    subject=f"New message from {contact_message.name} — YTR website",
+                    subject=f"{contact_message.get_subject_display()} — YTR website",
                     message=(
                         f"Name: {contact_message.name}\n"
                         f"Email: {contact_message.email}\n\n"
+                        f"Phone: {contact_message.phone}\n"
                         f"{contact_message.message}"
                     ),
                     from_email=settings.DEFAULT_FROM_EMAIL,
@@ -59,7 +60,7 @@ def contact(request):
                 )
                 messages.success(
                     request,
-                    "Thanks — your message has been sent. We'll be in touch soon. / Murakoze — ubutumwa bwawe bwoherejwe. Tuzabakomeza vuba.",
+                    "Thanks — we received your message. We'll be in touch soon. / Murakoze — twakiriye ubutumwa bwanyu. Tuzabakomeza vuba.",
                 )
                 return redirect("engagement:contact")
         else:

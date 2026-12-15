@@ -1,6 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import Video, VideoSeries
@@ -9,8 +9,9 @@ from .models import Video, VideoSeries
 class VideoListViewTests(TestCase):
     def test_video_list_loads_when_empty(self):
         response = self.client.get(reverse("videos:list"))
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 404)
 
+    @override_settings(PUBLIC_VIDEOS_ENABLED=True)
     def test_video_list_shows_series_and_videos(self):
         series = VideoSeries.objects.create(title_en="Sunday Gatherings", title_rw="Amateraniro")
         Video.objects.create(

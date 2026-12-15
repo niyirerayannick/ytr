@@ -16,6 +16,7 @@ from apps.devotions.models import Devotion
 from apps.engagement.models import ContactMessage, NewsletterSubscriber
 from apps.morning_devotions.models import MorningDevotionSession
 from apps.podcasts.models import Episode, PodcastSeries
+from apps.library.models import Book
 from apps.videos.models import Video, VideoSeries
 
 from . import services
@@ -212,6 +213,56 @@ class ContentReviewWorkflowTests(TestCase):
         self.client.force_login(self.author)
         response = self.client.get(reverse("dashboard:author_content_edit", args=["article", self.article.id]))
         self.assertRedirects(response, reverse("dashboard:home"), target_status_code=302)
+
+    def test_draft_preview_requires_ownership_and_disables_caching(self):
+        self.client.force_login(self.author)
+        response = self.client.get(reverse("dashboard:content_preview", args=["article", self.article.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Draft Piece")
+        self.assertIn("no-store", response["Cache-Control"])
+        other = make_user("otherauthor", Profile.ROLE_AUTHOR)
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(reverse("dashboard:content_preview", args=["article", self.article.pk])).status_code, 404)
+
+    def test_author_library_submission_stays_private_until_admin_publishes(self):
+        self.client.force_login(self.author)
+        response = self.client.post(reverse("dashboard:author_library_create"), {
+            "title_en": "Approved resource pending review", "title_rw": "Resource",
+            "external_link": "https://example.org/resource",
+        })
+        self.assertEqual(response.status_code, 302)
+        resource = Book.objects.get(title_en="Approved resource pending review")
+        self.assertEqual(resource.submitted_by, self.author)
+        self.assertFalse(resource.is_published)
+        self.assertNotContains(self.client.get(reverse("library:list")), resource.title_en)
+        resource.is_published = True
+        resource.full_clean()
+        resource.save()
+        self.assertContains(self.client.get(reverse("library:list")), resource.title_en)
+
+    def test_member_cannot_submit_library_resource(self):
+        member = make_user("librarymember", Profile.ROLE_MEMBER)
+        self.client.force_login(member)
+        response = self.client.get(reverse("dashboard:author_library_create"))
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_can_publish_valid_library_submission(self):
+        resource = Book.objects.create(
+            title_en="Ministry document", title_rw="Document", submitted_by=self.author,
+            external_link="https://example.org/document",
+        )
+        self.client.force_login(self.admin)
+        response = self.client.post(reverse("dashboard:admin_library_edit", args=[resource.pk]), {"action": "publish"})
+        self.assertEqual(response.status_code, 302)
+        resource.refresh_from_db()
+        self.assertTrue(resource.is_published)
+
+    def test_admin_cannot_publish_empty_library_submission(self):
+        resource = Book.objects.create(title_en="Empty", title_rw="Empty", submitted_by=self.author)
+        self.client.force_login(self.admin)
+        self.client.post(reverse("dashboard:admin_library_edit", args=[resource.pk]), {"action": "publish"})
+        resource.refresh_from_db()
+        self.assertFalse(resource.is_published)
 
 
 class BookmarkToggleTests(TestCase):

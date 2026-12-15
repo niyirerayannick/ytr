@@ -6,8 +6,11 @@
     var seek = player.querySelector(".ytr-audio-seek");
     var time = player.querySelector(".ytr-audio-time");
     var speed = player.querySelector(".ytr-audio-speed");
+    var volume = player.querySelector(".ytr-audio-volume");
     var save = player.querySelector(".ytr-audio-save");
     var share = player.querySelector(".ytr-audio-share");
+    var back = player.querySelector(".ytr-audio-back");
+    var forward = player.querySelector(".ytr-audio-forward");
     var key = "ytr_audio_" + player.dataset.audioId;
 
     function format(seconds) {
@@ -20,11 +23,11 @@
       if (audio.paused) audio.play(); else audio.pause();
     });
     audio.addEventListener("play", function () {
-      toggle.textContent = "Pause";
+      toggle.textContent = "Ⅱ";
       toggle.setAttribute("aria-label", "Pause");
     });
     audio.addEventListener("pause", function () {
-      toggle.textContent = "Play";
+      toggle.textContent = "▶";
       toggle.setAttribute("aria-label", "Play");
     });
     audio.addEventListener("loadedmetadata", function () {
@@ -38,9 +41,12 @@
     seek.addEventListener("input", function () {
       if (audio.duration) audio.currentTime = (parseFloat(seek.value) / 100) * audio.duration;
     });
+    if (back) back.addEventListener("click", function () { audio.currentTime = Math.max(0, audio.currentTime - 15); });
+    if (forward) forward.addEventListener("click", function () { audio.currentTime = Math.min(audio.duration || Infinity, audio.currentTime + 15); });
     speed.addEventListener("change", function () {
       audio.playbackRate = parseFloat(speed.value);
     });
+    if (volume) volume.addEventListener("input", function () { audio.volume = parseFloat(volume.value); });
     save.addEventListener("click", function () {
       var savedKey = "ytr_saved_audio";
       try {
@@ -48,7 +54,8 @@
         var id = player.dataset.audioId;
         if (!saved.includes(id)) saved.push(id);
         localStorage.setItem(savedKey, JSON.stringify(saved));
-        save.textContent = "Saved";
+        save.textContent = "★";
+        save.setAttribute("aria-label", "Episode saved");
       } catch (e) {}
     });
     share.addEventListener("click", function () {

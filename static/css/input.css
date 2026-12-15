@@ -2,6 +2,33 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Public editorial refinements. Portal components keep their own layouts. */
+#view-devotions, #view-podcasts, #view-library, #view-contact, #view-about { background: #fff; }
+#view-devotions .section, #view-podcasts .section, #view-library .section, #view-contact .section, #view-about > .section { padding-block: clamp(40px, 5vw, 72px); }
+#view-devotions .section-head, #view-podcasts .section-head, #view-library .section-head, #view-contact .section-head { max-width: 720px; }
+#view-devotions .devo-card { border: 1px solid var(--line); border-left: 4px solid var(--color-brand); box-shadow: none; border-radius: 4px; }
+#view-devotions .devo-card::before { display: none; }
+#view-devotions .devo-card h3 { font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 10px 0; }
+#view-devotions .devo-meta, #view-podcasts .ep-meta, #view-library .book-meta { color: var(--ink-soft); font-size: .82rem; }
+#view-devotions .devo-archive-item { padding: 16px 0; border-bottom: 1px solid var(--line); }
+#view-podcasts .ep-thumb { display: grid; place-items: center; width: 72px; aspect-ratio: 1; flex: 0 0 72px; background: #f4eee7; color: var(--color-brand); overflow: hidden; }
+#view-podcasts .ep-thumb img { width: 100%; height: 100%; object-fit: cover; }
+#view-podcasts .ep-num { display: none; }
+#view-podcasts .ytr-audio-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#view-podcasts .ytr-audio-controls button { min-width: 34px; min-height: 34px; }
+#view-podcasts .ytr-audio-seek { flex: 1 1 120px; }
+#view-podcasts .ytr-volume { display: inline-flex; align-items: center; gap: 4px; }
+#view-podcasts .ytr-audio-volume { width: 60px; }
+#view-contact select, #view-contact input, #view-contact textarea { background: #fff; }
+#view-contact .contact-invitation { margin-top: 30px; padding: 24px; border: 1px solid var(--line); border-left: 3px solid var(--color-brand); }
+#view-contact .contact-invitation h3 { font-size: 1.2rem; margin-bottom: 8px; }
+#view-contact .contact-invitation p { margin: 8px 0; font-size: .92rem; }
+#view-contact .contact-invitation a { color: var(--color-brand); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) { #view-podcasts .ep-thumb { width: 56px; flex-basis: 56px; } }
+.hero-spiritual-background { background: var(--color-brand-dark) !important; }
+.hero-light-source, .hero-light-rays { display: none; }
+.hero-logo-stage { background: transparent !important; border-radius: 0 !important; }
+
 @layer base {
   :root {
     --ytr-brown-900: #4a1a05;
@@ -12,13 +39,13 @@
     --ytr-blue-400: #9ee1f8;
     --ytr-blue-100: #e8f8fd;
     --ytr-black: #0d0d0d;
-    --ytr-white: #fefefe;
+    --ytr-white: #ffffff;
     --color-brand: var(--ytr-brown-700);
     --color-brand-dark: var(--ytr-brown-900);
     --color-accent: var(--ytr-orange-500);
     --color-secondary: var(--ytr-blue-400);
     --color-bg: var(--ytr-white);
-    --color-bg-muted: #f8f5f2;
+    --color-bg-muted: #ffffff;
     --color-text: var(--ytr-black);
     --color-text-muted: #625b57;
     --color-border: #e6ddd7;
@@ -1493,7 +1520,7 @@
 #devotion-archive { margin: 24px 0 16px; }
 @media (prefers-reduced-motion: reduce) { .md-live-dot, .hero-live-indicator { animation: none !important; } }
 /* Homepage discovery sections */
-.home-prayer { background: #fffaf2; padding-block: clamp(40px, 5vw, 64px); text-align: center; }
+.home-prayer { background: #fff; padding-block: clamp(40px, 5vw, 64px); text-align: center; }
 .home-prayer-content { max-width: 800px; margin-inline: auto; }
 .home-prayer #home-prayer-title { font-size: 32px; line-height: 1.2; letter-spacing: -.035em; text-wrap: balance; }
 @media (max-width: 1100px) {
@@ -1531,7 +1558,7 @@
   .home-invitation #invitation-title { font-size: 24px; }
 }
 .home-section-heading > p { max-width: 380px; color: var(--ink-soft); line-height: 1.8; }
-.home-journey { background: #fffaf2; }
+.home-journey { background: #fff; }
 .home-journey-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #dfcdb9; }
 .home-step { padding: 32px 30px 12px; display: flex; flex-direction: column; color: var(--ink); text-decoration: none; border-right: 1px solid #dfcdb9; transition: background .2s; }
 .home-step:first-child { padding-left: 0; }
@@ -1544,10 +1571,10 @@
 .home-card-link { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 18px; font-size: .85rem; font-weight: 600; }
 .home-card-link > span:last-child { font-size: 1.3rem; }
 .home-explore { background: #f0e7da; }
-.home-resource-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+  .home-resource-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .home-resource { position: relative; overflow: hidden; isolation: isolate; padding: 30px; border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; min-height: 240px; text-decoration: none; transition: transform .2s, box-shadow .2s; }
 .home-resource:hover { transform: translateY(-4px); box-shadow: 0 14px 28px #4a1a0518; }
-.home-resource-read { grid-row: span 2; min-height: 498px; color: #fff7e8; background: radial-gradient(ellipse at 90% 25%, #a65930, #4a1a05 76%); }
+  .home-resource-read { min-height: 240px; color: #fff; background: #4a1a05; }
 .home-resource-listen { background: #e4c499; color: #4a1a05; }
 .home-resource-watch { background: #dce5df; color: #234d42; }
 .home-resource-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .2em; font-weight: 700; }
@@ -1561,7 +1588,7 @@
 .home-sound-bars i:nth-child(2n) { height: 65%; }
 .home-sound-bars i:nth-child(3n) { height: 100%; }
 .home-play-art { position: absolute; top: 18px; right: 30px; font-size: 7rem; line-height: 1; opacity: .14; z-index: -1; }
-.home-invitation { background: #fffaf2; padding-block: clamp(40px, 5vw, 64px); }
+.home-invitation { background: #fff; padding-block: clamp(40px, 5vw, 64px); }
 .home-invitation-inner { text-align: center; }
 .home-invitation-content { max-width: 750px; margin-inline: auto; }
 .home-invitation-content h2 { text-wrap: balance; }

@@ -31,7 +31,6 @@
     </nav>
     <article class="journal-reading">
       <header class="journal-article-header">
-        <p class="journal-eyebrow"><span class="i18n-en">THE YTR JOURNAL</span><span class="i18n-rw">INYANDIKO ZA YTR</span></p>
         {% include "articles/partials/category.html" %}
         <h1><span class="i18n-en">{{ article.title_en }}</span><span class="i18n-rw">{{ article.title_rw }}</span></h1>
         {% if article.hook_en or article.hook_rw %}<p class="journal-deck"><span class="i18n-en">{{ article.hook_en }}</span><span class="i18n-rw">{{ article.hook_rw }}</span></p>{% endif %}

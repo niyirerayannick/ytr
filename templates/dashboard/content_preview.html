@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load article_editorial %}
+{% block title %}Preview · {{ object }}{% endblock %}
+{% block content %}
+<section class="section" style="background:#fff;min-height:65vh">
+  <div class="wrap" style="max-width:760px">
+    <p class="journal-eyebrow">Private preview · {{ label }} · {{ object.get_status_display }}</p>
+    <h1>{% if content_type == 'devotion' %}{{ object.title_en|default:object.verse_ref }}{% else %}{{ object.title_en }}{% endif %}</h1>
+    {% if content_type == 'article' %}
+      <p>{{ object.hook_en }}</p>
+      {% if object.cover_image %}<img src="{{ object.cover_image.url }}" alt="" style="width:100%;height:auto;max-height:440px;object-fit:cover;margin:24px 0">{% endif %}
+      <div class="journal-prose">{{ object.body_en|editorial_body }}</div>
+    {% elif content_type == 'devotion' %}
+      <p>{{ object.date }} · {{ object.preacher }} · {{ object.reading_minutes }} min read</p>
+      <blockquote>{{ object.verse_text_en }} <cite>{{ object.verse_ref }}</cite></blockquote>
+      <div class="journal-prose">{{ object.full_message_en|default:object.reflection_en|linebreaks }}</div>
+    {% elif content_type == 'episode' %}
+      <p>{{ object.series.title_en }} · {{ object.speaker }} · {{ object.duration }}</p>
+      {% if object.cover_image %}<img src="{{ object.cover_image.url }}" alt="" width="280" height="280">{% endif %}
+      <p>{{ object.description_en }}</p>
+      {% if object.audio_file %}<audio controls src="{{ object.audio_file.url }}"></audio>{% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -24,13 +24,18 @@ urlpatterns = [
     path("admin/prayer-requests/", views.prayer_requests_queue, name="prayer_requests"),
     path("admin/prayer-requests/<int:pk>/reviewed/", views.mark_prayer_reviewed, name="mark_prayer_reviewed"),
     path("admin/messages/", views.contact_messages_list, name="messages"),
+    path("admin/library/", views.admin_library, name="admin_library"),
+    path("admin/library/<int:pk>/", views.admin_library_edit, name="admin_library_edit"),
 
     # --- author ---
     path("author/", views.author_dashboard, name="author"),
     path("author/home/", views.author_dashboard, name="author_home"),
+    path("author/library/new/", views.author_library_create, name="author_library_create"),
+    path("author/library/<int:pk>/edit/", views.author_library_edit, name="author_library_edit"),
     path("author/<str:content_type>/new/", views.author_content_create, name="author_content_create"),
     path("author/<str:content_type>/<int:pk>/edit/", views.author_content_edit, name="author_content_edit"),
     path("author/<str:content_type>/<int:pk>/submit/", views.author_content_submit, name="author_content_submit"),
+    path("preview/<str:content_type>/<int:pk>/", views.content_preview, name="content_preview"),
 
     # --- member ---
     path("member/", views.member_dashboard, name="member"),

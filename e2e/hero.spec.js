@@ -4,7 +4,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 test.beforeAll(() => {
-  const python = process.platform === 'win32' ? 'venv/Scripts/python.exe' : 'venv/bin/python';
+  const python = process.env.YTR_PYTHON || 'python';
   execFileSync(python, ['manage.py', 'shell', '-c', "from pathlib import Path; exec(Path('scripts/render-hero-qa.py').read_text())"], { stdio: 'pipe' });
 });
 

@@ -21,7 +21,7 @@
 <a href="/admin/morning_devotions/morningdevotionsession/"><span>Morning Devotions</span></a>
 <a href="{% url 'dashboard:content_workspace' %}?type=episode"><span>Podcasts / Audio</span></a>
 <a href="{% url 'dashboard:content_workspace' %}?type=video"><span>Videos</span></a>
-<a href="/admin/library/book/"><span>Library</span></a>
+<a href="{% url 'dashboard:admin_library' %}"><span>Library</span></a>
 
 <div class="dash-section-label">Community</div>
 <a href="{% url 'dashboard:user_management' %}" class="{% if request.resolver_match.url_name == 'user_management' %}active{% endif %}"><span>Members</span></a>

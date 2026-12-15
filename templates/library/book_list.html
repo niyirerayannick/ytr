@@ -30,11 +30,13 @@
           </div>
           <div>
             <div class="book-title"><span class="i18n-en">{{ book.title_en }}</span><span class="i18n-rw">{{ book.title_rw }}</span></div>
+            {% if book.author %}<p>{{ book.author }}</p>{% endif %}
+            {% if book.category or book.resource_type %}<p class="book-meta">{{ book.category }}{% if book.category and book.resource_type %} · {% endif %}{{ book.resource_type }}</p>{% endif %}
             <div class="book-desc"><span class="i18n-en">{{ book.description_en }}</span><span class="i18n-rw">{{ book.description_rw }}</span></div>
-            {% if book.external_link %}
+            {% if book.attachment %}
+              <a class="book-action btn-text" href="{{ book.attachment.url }}" download>Download · {{ book.attachment.size|filesizeformat }}</a>
+            {% elif book.external_link %}
               <a class="book-action btn-text" href="{{ book.external_link }}" target="_blank" rel="noopener"><span class="i18n-en">{{ book.link_label_en|default:"Read online" }}</span><span class="i18n-rw">{{ book.link_label_rw|default:"Soma kuri interineti" }}</span></a>
-            {% else %}
-              <span class="book-action" style="color:var(--ink-soft); font-size:0.85rem"><span class="i18n-en">Coming soon</span><span class="i18n-rw">Bizaza vuba</span></span>
             {% endif %}
           </div>
         </div>

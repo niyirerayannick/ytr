@@ -392,7 +392,7 @@ class MemberBottomNavAuthBoundaryTests(TestCase):
         self.assertContains(response, reverse("dashboard:member_home"))
         self.assertContains(response, reverse("devotions:list"))
         self.assertContains(response, reverse("podcasts:list"))
-        self.assertContains(response, reverse("videos:list"))
+        self.assertNotContains(response, reverse("videos:list"))
         self.assertContains(response, 'id="pwaMoreSheet"')
         self.assertContains(response, reverse("library:list"))
         self.assertContains(response, reverse("accounts:logout"))

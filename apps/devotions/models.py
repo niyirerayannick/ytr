@@ -7,6 +7,9 @@ from apps.core.uploads import validate_audio_upload
 
 
 class Devotion(ReviewableContent):
+    @property
+    def reading_minutes(self):
+        return max(1, (len((self.full_message_en or self.reflection_en).split()) + 199) // 200)
     date = models.DateField(unique=True)
     slug = models.SlugField(max_length=220, unique=True, blank=True)
 

@@ -14,7 +14,6 @@ const PUBLIC_PAGES = [
   SEEDED_ARTICLE_PATH,
   "/devotions/",
   "/podcasts/",
-  "/videos/",
   "/library/",
   "/about/",
   "/faq/",
